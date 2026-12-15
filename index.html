@@ -1551,17 +1551,17 @@ function parseSpotify(text) {
   return out;
 }
 function parseLetterboxd(text) {
-  const re = /(https:\/\/a\.ltrbxd\.com\/[^\s)"']+\.(?:jpg|jpeg|png|webp))|\[([^\]\n]{1,90})\]\((https:\/\/letterboxd\.com\/film\/[a-z0-9\-]+\/?)\)/g;
-  const out = [], seen = new Set();
-  let last = "", m;
-  while ((m = re.exec(text))) {
-    if (m[1]) { last = m[1]; continue; }
-    const n = (m[2] || "").trim();
+  const films = [], seen = new Set();
+  const fre = /\[([^\]\n]{1,90})\]\((https:\/\/letterboxd\.com\/film\/[a-z0-9\-]+\/?)\)/g;
+  let m;
+  while ((m = fre.exec(text))) {
+    const n = (m[1] || "").trim();
     if (!n || seen.has(n.toLowerCase())) continue;
     seen.add(n.toLowerCase());
-    out.push({ n, r: houseValue(n), img: last || "" });
+    films.push(n);
   }
-  return out;
+  const posters = [...text.matchAll(/https:\/\/a\.ltrbxd\.com\/resized\/film-poster\/[^\s)"']+/g)].map((x) => x[0]);
+  return films.map((n, i) => ({ n, r: houseValue(n), img: posters[i] || "" }));
 }
 function parseManual(text) {
   const out = [], seen = new Set();
@@ -2067,7 +2067,7 @@ function init() {
     deckEls.wrap.classList.add("open");
     setTimeout(() => deckEls.input.focus(), 120);
   }
-  function closeDeck() { deckEls.wrap.classList.remove("open"); deckMode = null; }
+  function closeDeck() { deckEls.wrap.classList.remove("open"); deckMsg(""); deckMode = null; }
   $("#deckCancel").addEventListener("click", closeDeck);
   $("#deckBack").addEventListener("click", closeDeck);
   deckEls.go.addEventListener("click", async () => {
