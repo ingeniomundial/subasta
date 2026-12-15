@@ -452,6 +452,9 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
       <button class="srow" id="rowSealed">
         <span class="ri">✉️</span><span class="rl">Sobres a ciegas</span><span class="rv" id="vSealed">Sí</span><span class="chev">›</span>
       </button>
+      <button class="srow" id="rowFirst">
+        <span class="ri">🔒</span><span class="rl">Primera puja obligatoria</span><span class="rv" id="vFirst">Sí</span><span class="chev">›</span>
+      </button>
     </div>
 
     <p class="explainer">Todos tenéis $20. Pujad por los mejores objetos. ¿Quién hace la mejor selección?</p>
@@ -1470,6 +1473,7 @@ function toast(msg, ms) {
 let selPlayers = clamp(store.get("sb.players", 2), 2, 8);
 let selSlots = clamp(store.get("sb.slots", 3), 1, 6);
 let selSealed = store.get("sb.sealed", 1) ? 1 : 0;
+let selFirst = store.get("sb.first", 1) ? 1 : 0;
 let selTheme = THEMES.find((t) => t.id === store.get("sb.theme", "cine")) || THEMES[0];
 
 function applyAccent(theme) {
@@ -1479,8 +1483,8 @@ function applyAccent(theme) {
 }
 
 function homeFoot() {
-  const n = Math.min(selPlayers * selSlots, 20);
-  $("#homeFoot").textContent = selPlayers + " jugadores · " + selSlots + " huecos · " + n + " lotes";
+  const n = selTheme.lots.length;
+  $("#homeFoot").textContent = selPlayers + " jugadores · " + selSlots + " huecos · " + n + " lotes en el mazo";
 }
 
 function renderHome() {
@@ -1488,6 +1492,7 @@ function renderHome() {
   $("#vTheme").textContent = selTheme.name;
   $("#vSlots").textContent = selSlots;
   $("#vSealed").textContent = selSealed ? "Sí" : "No";
+  $("#vFirst").textContent = selFirst ? "Sí" : "No";
   homeFoot();
   applyAccent(selTheme);
 }
@@ -1511,27 +1516,14 @@ function closeSheet() { $("#sheetWrap").classList.remove("open"); }
 
 /* ---------- building a game ---------- */
 function buildLots(theme, players, slots, sealed) {
-  const n = Math.min(players * slots, theme.lots.length, 26);
+  /* el mazo es el tema entero, barajado: nunca se repiten y siempre sobran lotes
+     aunque la partida siga porque alguien se haya quedado sin dinero */
   const rand = rngFrom(hash(theme.id + "-" + Date.now() + "-" + Math.floor(Math.random() * 1e6)));
-  const all = theme.lots;
-  const gems = all.filter((l) => l.r >= 82);
-  const mid = all.filter((l) => l.r >= 55 && l.r < 82);
-  const duds = all.filter((l) => l.r < 55);
-  const take = (arr, k) => shuffle(arr, rand).slice(0, k).map((l) => ({ ...l }));
-  const nDuds = Math.max(1, Math.round(n * 0.22));
-  const nGems = Math.max(1, Math.round(n * 0.45));
-  const nMid = Math.max(0, n - nDuds - nGems);
-  let pool = take(gems, nGems).concat(take(mid, nMid), take(duds, nDuds));
-  while (pool.length < n) {
-    const extra = shuffle(all, rand).find((l) => !pool.some((q) => q.n === l.n));
-    if (!extra) break;
-    pool.push({ ...extra });
-  }
-  pool = shuffle(pool, rand).slice(0, n);
+  const pool = shuffle(theme.lots.map((l) => ({ ...l })), rand);
   const types = pool.map(() => "normal");
-  const sealedCount = sealed && n >= 6 && rand() < 0.3 ? 1 : 0;
+  const sealedCount = sealed && pool.length >= 8 && rand() < 0.35 ? 1 : 0;
   const free = [];
-  for (let i = 0; i < n; i++) free.push(i);
+  for (let i = 0; i < pool.length; i++) free.push(i);
   const pick = shuffle(free, rand);
   pick.slice(0, sealedCount).forEach((i) => { types[i] = "sealed"; });
   types[0] = "normal";
@@ -1543,6 +1535,7 @@ function startGame() {
   S.theme = selTheme;
   S.slots = selSlots;
   S.sealed = !!selSealed;
+  S.first = !!selFirst;
   S.players = Array.from({ length: selPlayers }, (_, i) => ({
     id: i, name: "Jugador " + (i + 1), color: PLAYER_COLORS[i % PLAYER_COLORS.length],
     money: 20, items: []
@@ -1553,6 +1546,7 @@ function startGame() {
   store.set("sb.players", selPlayers);
   store.set("sb.slots", selSlots);
   store.set("sb.sealed", selSealed);
+  store.set("sb.first", selFirst);
   store.set("sb.theme", selTheme.id);
   applyAccent(S.theme);
   showScreen("auction");
@@ -1663,7 +1657,7 @@ function renderActions() {
   b2.textContent = "+1";
   b1.disabled = c.done || c.pending > max || max <= c.bid;
   b2.disabled = c.done || c.pending >= max || max <= c.bid;
-  bp.disabled = !!c.done;
+  bp.disabled = !!c.done || (S.idx === 0 && S.first);
 }
 
 function skipIneligible() {
@@ -1926,6 +1920,11 @@ function init() {
     Sound.init();
     openSheet("Sobres a ciegas", [{ v: 1, e: "✉️", label: "Sí" }, { v: 0, e: "🚫", label: "No" }], selSealed,
       (v) => { selSealed = Number(v) ? 1 : 0; renderHome(); });
+  });
+  $("#rowFirst").addEventListener("click", () => {
+    Sound.init();
+    openSheet("Primera puja obligatoria", [{ v: 1, e: "🔒", label: "Sí, nadie puede pasar la primera" }, { v: 0, e: "🔓", label: "No, se puede pasar" }], selFirst,
+      (v) => { selFirst = Number(v) ? 1 : 0; renderHome(); });
   });
   $("#sheetBack").addEventListener("click", closeSheet);
   $("#btnStart").addEventListener("click", startGame);
