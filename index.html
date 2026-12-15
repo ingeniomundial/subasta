@@ -1420,6 +1420,7 @@ const THEMES = [  {
 ];
 </script>
 <script>
+
 /* ---------- collectible-figurine art (pure SVG, offline) ---------- */
 function entitySVG(lot, theme, mini) {
   const seed = hash(lot.n + "|" + theme.id);
@@ -1544,6 +1545,40 @@ function toast(msg, ms) {
   const t = $("#toast"); t.textContent = msg; t.classList.add("show");
   clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), ms || 1500);
 }
+
+/* ---------- un título, una nota: sin repetidos ---------- */
+function normTitle(str) {
+  return String(str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/\((?:19|20)\d\d\)/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+}
+/* "2001" y "2001: Odisea" son la misma película */
+function sameTitle(a, b) {
+  if (a === b) return true;
+  return a.length >= 4 && b.length >= 4 && (a.indexOf(b + " ") === 0 || b.indexOf(a + " ") === 0);
+}
+function dedupeLots(lots) {
+  const keys = [], out = [];
+  (lots || []).forEach((l) => {
+    const k = normTitle(l.n);
+    if (!k) return;
+    if (keys.some((x) => sameTitle(x, k))) return;
+    keys.push(k);
+    out.push(l);
+  });
+  return out;
+}
+(function dedupeThemes() {
+  const known = [];
+  THEMES.forEach((t) => {
+    const kept = dedupeLots(t.lots);
+    kept.forEach((l) => {
+      const k = normTitle(l.n);
+      const hit = known.find((x) => sameTitle(x.k, k));
+      if (hit) l.r = hit.r; else known.push({ k, r: l.r });
+    });
+    t.lots = kept;
+  });
+})();
 </script>
 <script>
 /* ---------- home ---------- */
@@ -1563,6 +1598,9 @@ function houseValue(s) {
 }
 function deckTheme() {
   if (!deck || !deck.lots || deck.lots.length < 4) return null;
+  const clean = dedupeLots(deck.lots);
+  if (clean.length < 4) return null;
+  deck = { ...deck, lots: clean };
   return { id: "custom", name: deck.label || "Tu mazo", emoji: deck.emoji || "🎧", c1: "#b7e36a", c2: "#7fae3a", c3: "#0a2a1a", glow: "183,227,106", fit: deck.fit || "poster", lots: deck.lots };
 }
 async function readViaReader(url) {
