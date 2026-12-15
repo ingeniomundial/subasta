@@ -1608,7 +1608,7 @@ function valueOf(entry) { return entry.lot.r; }
 
 function startLot() {
   const entry = S.lots[S.idx];
-  S.cur = { bid: 0, high: null, out: new Set(), turn: S.idx % S.players.length, type: entry.type, done: false, sealed: null, pending: 1 };
+  S.cur = { bid: 0, high: null, out: new Set(), turn: S.idx % S.players.length, type: entry.type, done: false, sealed: null, pending: 1, opener: S.idx % S.players.length, opened: false };
   renderLot(entry);
   if (entry.type === "sealed") { startSealed(entry); }
   else { skipIneligible(); renderColumns(); renderActions(); }
@@ -1665,7 +1665,7 @@ function renderActions() {
   b2.textContent = "+1";
   b1.disabled = c.done || c.pending > max || max <= c.bid;
   b2.disabled = c.done || c.pending >= max || max <= c.bid;
-  bp.disabled = !!c.done || (S.idx === 0 && S.first);
+  bp.disabled = !!c.done || (S.first && !c.opened && S.cur.turn === c.opener);
 }
 
 function skipIneligible() {
@@ -1706,7 +1706,7 @@ function doBid(amount) {
   if (c.done) return;
   amount = clamp(amount, c.bid + 1, p.money);
   if (amount <= c.bid) return;
-  c.bid = amount; c.high = p.id;
+  c.bid = amount; c.high = p.id; c.opened = true;
   Sound.bid();
   const pill = $("#pricePill");
   pill.classList.remove("bump"); void pill.offsetWidth; pill.classList.add("bump");
@@ -1931,7 +1931,7 @@ function init() {
   });
   $("#rowFirst").addEventListener("click", () => {
     Sound.init();
-    openSheet("Primera puja obligatoria", [{ v: 1, e: "🔒", label: "Sí, nadie puede pasar la primera" }, { v: 0, e: "🔓", label: "No, se puede pasar" }], selFirst,
+    openSheet("Primera puja obligatoria", [{ v: 1, e: "🔒", label: "Sí, cada lote lo abre uno por turno" }, { v: 0, e: "🔓", label: "No, se puede pasar siempre" }], selFirst,
       (v) => { selFirst = Number(v) ? 1 : 0; renderHome(); });
   });
   $("#sheetBack").addEventListener("click", closeSheet);
