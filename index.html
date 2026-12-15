@@ -1983,18 +1983,21 @@ function revealSealed() {
 /* ---------- results ---------- */
 function endGame() {
   const ranked = S.players.map((p) => ({
-    p, val: p.items.reduce((a, it) => a + it.r, 0), lots: p.items.length
+    p, val: p.items.reduce((a, it) => a + (it.r == null ? 0 : it.r), 0),
+    rated: p.items.filter((it) => it.r != null).length, lots: p.items.length
   })).sort((a, b) => b.val - a.val || b.p.money - a.p.money || a.p.id - b.p.id);
 
   const win = ranked[0];
   const tie = ranked.length > 1 && ranked[1].val === win.val;
   $("#resTitle").innerHTML = 'Gana <span>' + esc(win.p.name) + "</span>";
   $("#resSub").textContent = win.val + " puntos · " + win.lots + "/" + S.slots + " huecos · le quedan " + money(win.p.money) +
+    (win.rated < win.lots ? " · " + (win.lots - win.rated) + " sin nota" : "") +
     (tie ? " · empate decidido por el dinero que le queda" : "");
 
-  const cols = Math.max(1, Math.min(S.slots, 4));
+  const maxItems = ranked.reduce((a, r) => Math.max(a, r.lots), S.slots);
+  const cols = Math.max(1, Math.min(maxItems, 4));
   $("#teamsList").innerHTML = ranked.map((r, i) => {
-    const vals = r.p.items.map((x) => x.r);
+    const vals = r.p.items.map((x) => x.r).filter((v) => v != null);
     const best = vals.length ? Math.max.apply(null, vals) : 0;
     const worst = vals.length ? Math.min.apply(null, vals) : 0;
     const cells = r.p.items.map((it, j) => {
@@ -2003,11 +2006,13 @@ function endGame() {
         if (it.r === best && best >= 88) tag = '<div class="t-tag good">JOYA</div>';
         else if (it.r === worst && worst < 55) tag = '<div class="t-tag bad">TRAMPA</div>';
       }
+      const rate = it.r == null
+        ? '<div class="t-rate none">sin nota</div>'
+        : `<div class="t-rate num${it.r < 55 ? " low" : ""}" data-to="${it.r}">0</div>`;
       return `<div class="t-cell" style="animation-delay:${(0.04 * i + 0.03 * j).toFixed(2)}s">${artHTML(it, S.theme, true)}
-        <div class="cn">${esc(it.n)}</div>
-        <div class="t-rate num${it.r < 55 ? " low" : ""}" data-to="${it.r}">0</div>${tag}</div>`;
+        <div class="cn">${esc(it.n)}</div>${rate}${tag}</div>`;
     }).join("");
-    const empties = Math.max(0, S.slots - r.p.items.length);
+    const empties = Math.max(0, Math.min(maxItems, 4) - r.p.items.length);
     let empty = "";
     for (let e = 0; e < empties; e++) empty += '<div class="t-cell empty"><div class="cn">—</div></div>';
     return `<div class="team${i === 0 ? " first" : ""}" style="animation-delay:${(0.07 * i).toFixed(2)}s">
@@ -2015,7 +2020,7 @@ function endGame() {
         <div class="t-pos">${i + 1}</div>
         <div class="t-main">
           <div class="t-name">${esc(r.p.name)}</div>
-          <div class="t-money">${r.lots}/${S.slots} huecos · le quedan ${money(r.p.money)}</div>
+          <div class="t-money">${r.lots}/${S.slots} huecos · le quedan ${money(r.p.money)}${r.rated < r.lots ? " · " + (r.lots - r.rated) + " sin nota" : ""}</div>
         </div>
         ${i === 0 ? '<div class="t-crown">Ganador</div>' : ""}
         <div class="t-score num" data-to="${r.val}">0</div>
@@ -2062,8 +2067,19 @@ function init() {
   });
   $("#rowTheme").addEventListener("click", () => {
     Sound.init();
-    openSheet("Categoría", THEMES.map((t) => ({ v: t.id, e: t.emoji, label: t.name })), selTheme.id,
-      (v) => { selTheme = THEMES.find((t) => t.id === v) || THEMES[0]; deck = null; selDeck = "theme"; store.set("sb.deckData", null); store.set("sb.deck", "theme"); renderHome(); });
+    const opts = THEMES.map((t) => ({ v: t.id, e: t.emoji, label: t.name }))
+      .concat([
+        { v: "__spotify", e: "＋", label: "Playlist de Spotify" },
+        { v: "__letterboxd", e: "＋", label: "Historial de Letterboxd" },
+        { v: "__manual", e: "＋", label: "Mi lista, una por línea" }
+      ]);
+    const cur = deck ? "deck:" + selDeck : selTheme.id;
+    openSheet("Categoría", opts, cur,
+      (v) => {
+        if (String(v).indexOf("__") === 0) { openDeck(String(v).slice(2)); return; }
+        selTheme = THEMES.find((t) => t.id === v) || THEMES[0]; deck = null; selDeck = "theme";
+        store.set("sb.deckData", null); store.set("sb.deck", "theme"); renderHome();
+      });
   });
   $("#rowSlots").addEventListener("click", () => {
     Sound.init();
@@ -2078,9 +2094,9 @@ function init() {
   let deckMode = null;
   const deckEls = { wrap: $("#deckModal"), title: $("#deckTitle"), sub: $("#deckSub"), input: $("#deckInput"), msg: $("#deckMsg"), go: $("#deckGo") };
   const DECK_UI = {
-    spotify: { t: "Playlist de Spotify", s: "Pega el link de una playlist pública. El mazo se llena con sus canciones.", p: "https://open.spotify.com/playlist/…" },
-    letterboxd: { t: "Historial de Letterboxd", s: "Pega el link de tu perfil o de tu lista de películas.", p: "https://letterboxd.com/tu-usuario/films/" },
-    manual: { t: "Tu lista", s: "Una cosa por línea. Si quieres fijar la nota, añade | 87 al final.", p: "Los Beatles | 95\nCrazy Frog | 20" }
+    spotify: { t: "Playlist de Spotify", s: "Pega el link de una playlist pública. Las canciones entran sin nota: si quieres ponerle valor a alguna, usa tu lista con | 87.", p: "https://open.spotify.com/playlist/…" },
+    letterboxd: { t: "Historial de Letterboxd", s: "Pega el link de tu perfil. Las películas entran sin nota.", p: "https://letterboxd.com/tu-usuario/films/" },
+    manual: { t: "Tu lista", s: "Una cosa por línea. Si quieres darle nota, añade | 87 al final; si no, se queda sin nota.", p: "Los Beatles | 95\nCrazy Frog | 20" }
   };
   function deckMsg(text, cls) { deckEls.msg.textContent = text || ""; deckEls.msg.className = "modal-msg" + (cls ? " " + cls : ""); }
   function openDeck(mode) {
@@ -2108,7 +2124,7 @@ function init() {
       deckMsg(e && e.message ? e.message : "No se ha podido cargar.", "err");
     } finally { deckEls.go.disabled = false; }
   });
-  $("#rowDeck").addEventListener("click", () => {
+  if (0) $("#rowDeck").addEventListener("click", () => {
     Sound.init();
     openSheet("Mazo", [
       { v: "theme", e: "🗂️", label: deck ? "Volver al tema elegido" : "El tema elegido" },
@@ -2120,6 +2136,13 @@ function init() {
         if (v === "theme") { deck = null; selDeck = "theme"; store.set("sb.deckData", null); store.set("sb.deck", "theme"); renderHome(); return; }
         openDeck(v);
       });
+  });
+  $("#rowExtra").addEventListener("click", () => {
+    Sound.init();
+    openSheet("Hueco de más", [
+      { v: 1, e: "➕", label: "Sí: si uno se queda sin dinero, el otro puede llevarse una pieza más" },
+      { v: 0, e: "➖", label: "No: todos acaban con los mismos huecos" }
+    ], selExtra, (v) => { selExtra = Number(v) ? 1 : 0; renderHome(); });
   });
   $("#rowFirst").addEventListener("click", () => {
     Sound.init();
