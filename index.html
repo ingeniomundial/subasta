@@ -2146,5 +2146,278 @@ function init() {
 
 init();
 </script>
+<style>
+.netlink{display:flex;align-items:center;gap:9px;width:100%;padding:10px 14px;border-radius:14px;margin-top:8px;
+  background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.1);color:var(--acc);font-weight:800;font-size:13.5px;letter-spacing:.01em}
+.netlink:active{background:rgba(255,255,255,.12)}
+.netlink span{margin-left:auto;opacity:.65;font-weight:700}
+.lobby-wrap{position:fixed;inset:0;z-index:70;background:rgba(3,5,3,.88);backdrop-filter:blur(12px);
+  display:grid;place-items:center;padding:18px}
+.lobby-card{width:100%;max-width:360px;background:#0d110d;border:1px solid rgba(255,255,255,.13);border-radius:20px;
+  padding:18px;display:flex;flex-direction:column;gap:9px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.lb-kicker{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);text-align:center}
+.lb-code{font-size:38px;font-weight:900;letter-spacing:.18em;text-align:center;color:#fff;line-height:1.1}
+.lb-sub{font-size:12.5px;line-height:1.45;color:rgba(255,255,255,.6);text-align:center}
+.lb-list{display:flex;flex-direction:column;gap:6px}
+.lb-row{font-size:13px;color:rgba(255,255,255,.82);background:rgba(255,255,255,.05);border-radius:10px;padding:7px 11px;display:flex;gap:8px;align-items:center}
+.lb-row i{font-style:normal;opacity:.6;font-size:11px}
+.lb-input{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);border-radius:12px;
+  padding:11px 12px;color:#fff;font-size:15px;text-align:center;outline:none}
+.lb-input:focus{border-color:var(--acc)}
+.lb-msg{font-size:12px;color:#ffb4a2;text-align:center;min-height:14px}
+.turn-tag{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:4;
+  font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:6px 13px;border-radius:999px;
+  background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.16);color:var(--acc);pointer-events:none}
+</style>
+<script>
+/* ---------- online: cada uno en su móvil (WebRTC, sala por código) ---------- */
+const NET = { role: null, code: null, peer: null, conns: [], myId: 0, names: [], shownEnd: false, hostName: "" };
+
+function netCode() {
+  const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let s = "";
+  for (let i = 0; i < 4; i++) s += A[Math.floor(Math.random() * A.length)];
+  return s;
+}
+
+/* --- estado serializable --- */
+function packS() {
+  const th = S.theme ? { id: S.theme.id, name: S.theme.name, emoji: S.theme.emoji, c1: S.theme.c1, c2: S.theme.c2, fit: S.theme.fit } : null;
+  const c = S.cur;
+  return {
+    theme: th, slots: S.slots, first: !!S.first, ended: !!S.ended, idx: S.idx,
+    players: S.players.map((p) => ({ id: p.id, name: p.name, color: p.color, money: p.money, items: p.items })),
+    lots: S.lots.map((e) => ({ lot: e.lot, type: e.type, retries: e.retries || 0 })),
+    cur: c ? { bid: c.bid, high: c.high, out: Array.from(c.out), turn: c.turn, type: c.type, done: !!c.done, pending: c.pending, opener: c.opener, opened: !!c.opened } : null
+  };
+}
+function unpackS(d) {
+  S.theme = d.theme; S.slots = d.slots; S.first = d.first; S.ended = d.ended;
+  S.players = d.players; S.lots = d.lots; S.idx = d.idx;
+  S.cur = d.cur ? { bid: d.cur.bid, high: d.cur.high, out: new Set(d.cur.out), turn: d.cur.turn, type: d.cur.type,
+    done: d.cur.done, pending: d.cur.pending, opener: d.cur.opener, opened: d.cur.opened } : null;
+  if (S.theme) applyAccent(S.theme);
+}
+
+let syncTimer = null;
+function netSync() {
+  if (NET.role !== "host") return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => {
+    const msg = { t: "state", s: packS() };
+    NET.conns.forEach((c) => { try { if (c.open) c.send(msg); } catch (e) {} });
+  }, 40);
+}
+
+function guestTag() {
+  let tag = $("#turnTag");
+  if (!tag) { tag = document.createElement("div"); tag.id = "turnTag"; tag.className = "turn-tag"; $("#screen-auction").appendChild(tag); }
+  if (NET.role !== "guest" || !S.cur) { tag.style.display = "none"; return; }
+  tag.style.display = "block";
+  const mine = S.players[S.cur.turn] && S.players[S.cur.turn].id === NET.myId;
+  if (S.cur.done) { tag.textContent = "Cerrando el lote…"; $("#btnBid").disabled = $("#btnPlus").disabled = $("#btnPass").disabled = true; return; }
+  if (mine) { tag.textContent = "Tu turno"; return; }
+  tag.textContent = "Turno de " + (S.players[S.cur.turn] ? S.players[S.cur.turn].name : "");
+  $("#btnBid").disabled = true; $("#btnPlus").disabled = true; $("#btnPass").disabled = true;
+}
+
+function netRender() {
+  if (NET.role !== "guest") return;
+  if (S.ended) { if (!NET.shownEnd) { NET.shownEnd = true; $("#passLayer").innerHTML = ""; endGame(); $("#btnAgain").style.display = "none"; } return; }
+  NET.shownEnd = false;
+  showScreen("auction");
+  renderLot(S.lots[S.idx]);
+  renderColumns();
+  renderActions();
+  guestTag();
+}
+
+/* --- envoltorios: el host manda el estado, el invitado solo pide --- */
+const _startGame = startGame, _startLot = startLot, _afterAction = afterAction, _endLot = endLot,
+  _nextLot = nextLot, _endGame = endGame, _doBid = doBid, _doPass = doPass, _renderActions = renderActions;
+
+startGame = function () {
+  S.ended = false; NET.shownEnd = false;
+  _startGame();
+  if (NET.role === "host" && NET.names.length) {
+    NET.names.forEach((n, i) => { if (S.players[i] && n) S.players[i].name = n; });
+    renderColumns();
+  }
+  netSync();
+};
+startLot = function () { _startLot(); netSync(); };
+afterAction = function () { _afterAction(); netSync(); };
+endLot = function () { _endLot(); netSync(); };
+nextLot = function () { _nextLot(); netSync(); };
+endGame = function () { S.ended = true; _endGame(); netSync(); };
+doBid = function (v) {
+  if (NET.role === "guest") { netSend({ t: "act", a: "bid", v: v }); return; }
+  _doBid(v);
+};
+doPass = function () {
+  if (NET.role === "guest") { netSend({ t: "act", a: "pass" }); return; }
+  _doPass();
+};
+renderActions = function () { _renderActions(); if (NET.role === "guest") guestTag(); };
+
+function netSend(msg) {
+  if (!NET.peer || !NET.conn || !NET.conn.open) { toast("Sin conexión con la sala"); return; }
+  try { NET.conn.send(msg); } catch (e) {}
+}
+
+/* --- lobby --- */
+function lobbyEl(html) {
+  let w = $("#lobby");
+  if (!w) { w = document.createElement("div"); w.id = "lobby"; w.className = "lobby-wrap"; document.body.appendChild(w); }
+  w.innerHTML = '<div class="lobby-card">' + html + "</div>";
+  return w;
+}
+function closeLobby() { const w = $("#lobby"); if (w) w.remove(); }
+
+function hostLobby() {
+  NET.role = "host";
+  NET.code = netCode();
+  lobbyEl(`
+    <div class="lb-kicker">Sala creada</div>
+    <div class="lb-code">${NET.code}</div>
+    <div class="lb-sub">Que cada uno abra esta misma web, toque «Entrar con un código» y escriba este código. Todos a la vez, cada uno en su móvil.</div>
+    <div class="lb-list" id="lbList"></div>
+    <input class="lb-input" id="lbName" placeholder="Tu nombre" maxlength="12" value="">
+    <button class="btn-start" id="lbGo">Empezar</button>
+    <button class="ghost" id="lbCancel">Cancelar</button>
+    <div class="lb-msg" id="lbMsg"></div>`);
+  $("#lbCancel").addEventListener("click", () => { netClose(); closeLobby(); });
+  $("#lbGo").addEventListener("click", () => {
+    const host = ($("#lbName").value || "").trim() || "Tú";
+    const guests = NET.conns.filter((c) => c.open && c.__name).map((c) => c.__name);
+    if (!guests.length) { $("#lbMsg").textContent = "Falta al menos otro jugador."; return; }
+    NET.hostName = host;
+    NET.names = [host].concat(guests);
+    NET.conns.filter((c) => c.open && c.__name).forEach((c) => { try { c.send({ t: "names", names: NET.names }); } catch (e) {} });
+    selPlayers = NET.names.length;
+    selSealed = 0;
+    closeLobby();
+    startGame();
+    toast("Sala " + NET.code + " · " + NET.names.length + " jugadores", 2000);
+  });
+  lobbyRefresh();
+  netBoot("host");
+}
+function lobbyRefresh() {
+  const list = $("#lbList");
+  if (!list) return;
+  const guests = NET.conns.filter((c) => c.open && c.__name);
+  list.innerHTML = '<div class="lb-row"><i>👑</i>' + esc(($("#lbName") && $("#lbName").value.trim()) || "Tú") + "</div>" +
+    (guests.length ? guests.map((c) => '<div class="lb-row"><i>📱</i>' + esc(c.__name) + "</div>").join("")
+      : '<div class="lb-row" style="opacity:.5"><i>…</i>esperando jugadores</div>');
+}
+
+function guestLobby() {
+  NET.role = "guest";
+  lobbyEl(`
+    <div class="lb-kicker">Entrar en una sala</div>
+    <input class="lb-input num" id="lbCodeIn" placeholder="CÓDIGO" maxlength="6" autocapitalize="characters">
+    <input class="lb-input" id="lbName" placeholder="Tu nombre" maxlength="12">
+    <button class="btn-start" id="lbJoin">Entrar</button>
+    <button class="ghost" id="lbCancel">Cancelar</button>
+    <div class="lb-msg" id="lbMsg"></div>`);
+  $("#lbCancel").addEventListener("click", () => { netClose(); closeLobby(); });
+  $("#lbJoin").addEventListener("click", () => {
+    const code = ($("#lbCodeIn").value || "").trim().toUpperCase();
+    const name = ($("#lbName").value || "").trim() || "Jugador";
+    if (code.length < 4) { $("#lbMsg").textContent = "Escribe el código de la sala."; return; }
+    $("#lbMsg").textContent = "Conectando…";
+    netBoot("guest", code, name);
+  });
+}
+
+function netBoot(role, code, name) {
+  const start = () => {
+    if (role === "host") {
+      NET.peer = new Peer("subasta-" + NET.code, { debug: 0 });
+      NET.peer.on("open", () => { $("#lbMsg").textContent = ""; });
+      NET.peer.on("error", (e) => {
+        const m = $("#lbMsg");
+        if (m) m.textContent = e && e.type === "unavailable-id" ? "Ese código ya está en uso. Prueba otra vez." : "No se ha podido crear la sala. Revisa la conexión.";
+      });
+      NET.peer.on("connection", (conn) => {
+        NET.conns.push(conn);
+        conn.on("open", () => { lobbyRefresh(); });
+        conn.on("data", (d) => netHostData(conn, d));
+        conn.on("close", () => { conn.open = false; conn.__name = null; lobbyRefresh(); });
+      });
+      return;
+    }
+    NET.peer = new Peer({ debug: 0 });
+    NET.peer.on("error", (e) => {
+      const m = $("#lbMsg");
+      if (m) m.textContent = e && e.type === "peer-unavailable" ? "No hay ninguna sala con ese código." : "No se ha podido conectar. Revisa la conexión.";
+    });
+    NET.peer.on("open", () => {
+      const conn = NET.peer.connect("subasta-" + code, { reliable: true });
+      NET.conn = conn;
+      conn.on("open", () => { conn.send({ t: "join", name: name }); $("#lbMsg").textContent = ""; });
+      conn.on("data", (d) => netGuestData(d));
+      conn.on("close", () => { if (NET.role === "guest") { toast("Se ha cortado la sala"); showScreen("home"); renderHome(); } });
+    });
+  };
+  if (typeof Peer !== "undefined") { start(); return; }
+  const s = document.createElement("script");
+  s.src = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
+  s.onload = start;
+  s.onerror = () => { const m = $("#lbMsg"); if (m) m.textContent = "No he podido cargar el modo online. Prueba otra vez o jugad en un solo móvil."; };
+  document.head.appendChild(s);
+}
+
+function netHostData(conn, d) {
+  if (!d || !d.t) return;
+  if (d.t === "join") {
+    conn.__name = String(d.name || "Jugador").slice(0, 12);
+    const idx = NET.conns.filter((c) => c.__name && c !== conn).length + 1;
+    conn.__id = idx;
+    try { conn.send({ t: "welcome", id: idx }); } catch (e) {}
+    if (S.started && S.players.length > idx) { conn.send({ t: "state", s: packS() }); }
+    lobbyRefresh();
+    return;
+  }
+  if (d.t === "act" && S.cur && !S.cur.done && NET.role === "host") {
+    const p = S.players[S.cur.turn];
+    if (!p || p.id !== conn.__id) return;
+    if (d.a === "bid") _doBid(Number(d.v) || 0);
+    else if (d.a === "pass") _doPass();
+  }
+}
+
+function netGuestData(d) {
+  if (!d || !d.t) return;
+  if (d.t === "welcome") { NET.myId = d.id; closeLobby(); toast("Dentro · eres el jugador " + (d.id + 1), 1600); return; }
+  if (d.t === "state") { unpackS(d.s); netRender(); }
+}
+
+function netClose() {
+  try { if (NET.conn) NET.conn.close(); } catch (e) {}
+  try { if (NET.peer) NET.peer.destroy(); } catch (e) {}
+  NET.role = null; NET.peer = null; NET.conn = null; NET.conns = []; NET.names = []; NET.myId = 0;
+  const tag = $("#turnTag"); if (tag) tag.remove();
+}
+
+/* --- entrada desde el inicio --- */
+(function () {
+  const btn = document.createElement("button");
+  btn.className = "netlink";
+  btn.id = "btnOnline";
+  btn.innerHTML = "📶 Cada uno en su móvil <span>›</span>";
+  const settings = $(".settings");
+  if (settings) settings.appendChild(btn);
+  btn.addEventListener("click", () => {
+    Sound.init(); Sound.tap();
+    openSheet("Cada uno en su móvil", [
+      { v: "host", e: "📡", label: "Crear una sala" },
+      { v: "guest", e: "📱", label: "Entrar con un código" }
+    ], "", (v) => { if (v === "host") hostLobby(); else guestLobby(); });
+  });
+})();
+</script>
 </body>
 </html>
