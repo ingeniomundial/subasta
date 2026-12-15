@@ -2236,7 +2236,7 @@ function netListen() {
 function netOnMsg(m) {
   if (NET.role === "host") {
     if (m.t === "join") {
-      if (!NET.guests.some((g) => g.sid === m.sid)) NET.guests.push({ sid: m.s, name: String(m.name || "Jugador").slice(0, 12) });
+      if (!NET.guests.some((g) => g.sid === m.sid)) NET.guests.push({ sid: m.sid, name: String(m.name || "Jugador").slice(0, 12) });
       NET.guests.forEach((g, i) => { g.id = i + 1; });
       netPub({ t: "welcome", id: NET.guests.find((g) => g.sid === m.sid).id, to: m.sid });
       lobbyRefresh();
@@ -2244,7 +2244,7 @@ function netOnMsg(m) {
       return;
     }
     if (m.t === "act" && S.cur && !S.cur.done) {
-      const g = NET.guests.find((x) => x.sid === m.s);
+      const g = NET.guests.find((x) => x.sid === m.sid);
       const p = S.players[S.cur.turn];
       if (!g || !p || p.id !== g.id) return;
       if (m.a === "bid") _doBid(Number(m.v) || 0);
