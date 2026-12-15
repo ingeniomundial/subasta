@@ -454,6 +454,30 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 </style>
 </head>
 
+/* ---------- home: pantallas bajas en vertical ---------- */
+@media (orientation:portrait) and (max-height:770px){
+  .logo-num{font-size:clamp(52px,13vh,74px)}
+  .logo-word{font-size:clamp(19px,4.6vh,25px);margin-top:8px}
+  .home-gap{height:4px}
+  .srow{padding:11px 16px;gap:11px}
+  .srow .ri{font-size:19px;width:24px}
+  .srow .rl{font-size:16.5px}
+  .srow .rv{font-size:15.5px}
+  .explainer{margin-top:11px;font-size:13px}
+  .btn-start{padding:15px 20px;font-size:17px}
+  .home-foot{margin-top:8px;font-size:10.5px}
+  .netlink{padding:9px 14px;font-size:12.5px;margin-top:6px}
+}
+@media (orientation:portrait) and (max-height:670px){
+  .logo-num{font-size:44px}
+  .logo-word{font-size:16px;margin-top:4px}
+  .explainer{display:none}
+  .srow{padding:9px 14px}
+  .srow .rl{font-size:15px}
+  .srow .rv{font-size:14px}
+  .btn-start{padding:13px 18px;font-size:16px}
+  .netlink{margin-top:10px}
+}
 <body>
 <div class="bokeh" id="bokeh"></div>
 <div id="app">
@@ -478,14 +502,8 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
       <button class="srow" id="rowSlots">
         <span class="ri">👜</span><span class="rl">Huecos</span><span class="rv num" id="vSlots">3</span><span class="chev">›</span>
       </button>
-      <button class="srow" id="rowSealed">
-        <span class="ri">✉️</span><span class="rl">Sobres a ciegas</span><span class="rv" id="vSealed">Sí</span><span class="chev">›</span>
-      </button>
-      <button class="srow" id="rowExtra">
-        <span class="ri">➕</span><span class="rl">Hueco de más</span><span class="rv" id="vExtra">Sí</span><span class="chev">›</span>
-      </button>
-      <button class="srow" id="rowFirst">
-        <span class="ri">🔒</span><span class="rl">Primera puja obligatoria</span><span class="rv" id="vFirst">Sí</span><span class="chev">›</span>
+      <button class="srow" id="rowMore">
+        <span class="ri">⚙️</span><span class="rl">Más configuración</span><span class="rv" id="vMore">3 de 3</span><span class="chev">›</span>
       </button>
     </div>
 
@@ -1628,9 +1646,8 @@ function renderHome() {
   $("#vPlayers").textContent = selPlayers;
   $("#vTheme").textContent = deck ? deck.label : selTheme.name;
   $("#vSlots").textContent = selSlots;
-  $("#vSealed").textContent = selSealed ? "Sí" : "No";
-  $("#vFirst").textContent = selFirst ? "Sí" : "No";
-  $("#vExtra").textContent = selExtra ? "Sí" : "No";
+  const on = [selSealed, selExtra, selFirst].filter(Boolean).length;
+  $("#vMore").textContent = on + " de 3";
   const vd = $("#vDeck"); if (vd) vd.textContent = deck ? deck.label : "Tema";
   homeFoot();
   applyAccent(selTheme);
@@ -2086,11 +2103,6 @@ function init() {
     openSheet("Huecos por jugador", [1, 2, 3, 4, 5, 6].map((n) => ({ v: n, e: "👜", label: n + (n === 1 ? " hueco" : " huecos") })), selSlots,
       (v) => { selSlots = Number(v); renderHome(); });
   });
-  $("#rowSealed").addEventListener("click", () => {
-    Sound.init();
-    openSheet("Sobres a ciegas", [{ v: 1, e: "✉️", label: "Sí" }, { v: 0, e: "🚫", label: "No" }], selSealed,
-      (v) => { selSealed = Number(v) ? 1 : 0; renderHome(); });
-  });
   let deckMode = null;
   const deckEls = { wrap: $("#deckModal"), title: $("#deckTitle"), sub: $("#deckSub"), input: $("#deckInput"), msg: $("#deckMsg"), go: $("#deckGo") };
   const DECK_UI = {
@@ -2124,19 +2136,6 @@ function init() {
       deckMsg(e && e.message ? e.message : "No se ha podido cargar.", "err");
     } finally { deckEls.go.disabled = false; }
   });
-  if (0) $("#rowDeck").addEventListener("click", () => {
-    Sound.init();
-    openSheet("Mazo", [
-      { v: "theme", e: "🗂️", label: deck ? "Volver al tema elegido" : "El tema elegido" },
-      { v: "spotify", e: "🎧", label: "Playlist de Spotify" },
-      { v: "letterboxd", e: "🎬", label: "Historial de Letterboxd" },
-      { v: "manual", e: "📝", label: "Mi lista, una por línea" }
-    ], selDeck,
-      (v) => {
-        if (v === "theme") { deck = null; selDeck = "theme"; store.set("sb.deckData", null); store.set("sb.deck", "theme"); renderHome(); return; }
-        openDeck(v);
-      });
-  });
   $("#rowExtra").addEventListener("click", () => {
     Sound.init();
     openSheet("Hueco de más", [
@@ -2144,11 +2143,23 @@ function init() {
       { v: 0, e: "➖", label: "No: todos acaban con los mismos huecos" }
     ], selExtra, (v) => { selExtra = Number(v) ? 1 : 0; renderHome(); });
   });
-  $("#rowFirst").addEventListener("click", () => {
+  const SHEETS = {
+    sealed: () => openSheet("Sobres a ciegas", [{ v: 1, e: "✉️", label: "Sí, de vez en cuando un lote va a ciegas" }, { v: 0, e: "🚫", label: "No, todos los lotes a la vista" }], selSealed,
+      (v) => { selSealed = Number(v) ? 1 : 0; renderHome(); moreSheet(); }),
+    extra: () => openSheet("Hueco de más", [{ v: 1, e: "➕", label: "Sí: el que tiene dinero puede llevarse los huecos que otro no pudo pagar" }, { v: 0, e: "➖", label: "No: cada uno se queda con sus huecos" }], selExtra,
+      (v) => { selExtra = Number(v) ? 1 : 0; renderHome(); moreSheet(); }),
+    first: () => openSheet("Primera puja obligatoria", [{ v: 1, e: "🔒", label: "Sí, cada lote lo abre uno por turno" }, { v: 0, e: "🔓", label: "No, se puede pasar siempre" }], selFirst,
+      (v) => { selFirst = Number(v) ? 1 : 0; renderHome(); moreSheet(); })
+  };
+  function moreSheet() {
     Sound.init();
-    openSheet("Primera puja obligatoria", [{ v: 1, e: "🔒", label: "Sí, cada lote lo abre uno por turno" }, { v: 0, e: "🔓", label: "No, se puede pasar siempre" }], selFirst,
-      (v) => { selFirst = Number(v) ? 1 : 0; renderHome(); });
-  });
+    openSheet("Más configuración", [
+      { v: "sealed", e: "✉️", label: "Sobres a ciegas · " + (selSealed ? "Sí" : "No") },
+      { v: "extra", e: "➕", label: "Hueco de más · " + (selExtra ? "Sí" : "No") },
+      { v: "first", e: "🔒", label: "Primera puja obligatoria · " + (selFirst ? "Sí" : "No") }
+    ], "", (v) => { if (SHEETS[v]) SHEETS[v](); });
+  }
+  $("#rowMore").addEventListener("click", moreSheet);
   $("#sheetBack").addEventListener("click", closeSheet);
   $("#btnStart").addEventListener("click", startGame);
 
