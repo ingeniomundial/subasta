@@ -328,6 +328,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .t-main{flex:1;min-width:0}
 .t-name{font-size:14px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t-money{font-size:10px;color:var(--faint);font-weight:700;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-rate.none{font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);padding-top:6px}
 .t-crown{flex:0 0 auto;font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
 .t-score{flex:0 0 auto;font-size:20px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
 .team.first .t-score{color:var(--acc)}
@@ -400,7 +401,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
   .team{padding:8px 9px 9px}
   .t-head{margin-bottom:6px}
   .res-hero{padding:2px 0 0}
-  .t-cell .artbox.f-poster img{object-fit:cover;object-position:50% 22%}
+  .t-cell .artbox.f-poster img{object-fit:contain;background:#06060a}
   .t-cell .cn{font-size:11.5px;margin-top:6px}
   .t-rate{font-size:16px;margin-top:3px}
   .t-tag{font-size:8.5px;margin-top:3px}
@@ -479,9 +480,6 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
       </button>
       <button class="srow" id="rowSealed">
         <span class="ri">✉️</span><span class="rl">Sobres a ciegas</span><span class="rv" id="vSealed">Sí</span><span class="chev">›</span>
-      </button>
-      <button class="srow" id="rowDeck">
-        <span class="ri">🎧</span><span class="rl">Mazo</span><span class="rv" id="vDeck">Tema</span><span class="chev">›</span>
       </button>
       <button class="srow" id="rowFirst">
         <span class="ri">🔒</span><span class="rl">Primera puja obligatoria</span><span class="rv" id="vFirst">Sí</span><span class="chev">›</span>
@@ -1537,6 +1535,11 @@ async function readViaReader(url) {
   if (!r.ok) throw new Error("El lector ha respondido " + r.status);
   return await r.text();
 }
+function upgradeCover(u) {
+  if (!u) return "";
+  /* Spotify sirve la misma carátula en varios tamaños: pedimos la de 640 */
+  return u.replace("ab67616d00004851", "ab67616d0000b273").replace("ab67616d00001e02", "ab67616d0000b273");
+}
 function parseSpotify(text) {
   const re = /(https:\/\/i\.scdn\.co\/image\/[A-Za-z0-9]+)|\[([^\]\n]{1,90})\]\((https:\/\/open\.spotify\.com\/track\/[A-Za-z0-9]+)\)/g;
   const out = [], seen = new Set();
@@ -1546,7 +1549,7 @@ function parseSpotify(text) {
     const n = (m[2] || "").trim();
     if (!n || seen.has(n.toLowerCase())) continue;
     seen.add(n.toLowerCase());
-    out.push({ n, r: houseValue(n), img: last || "" });
+    out.push({ n, r: null, img: upgradeCover(last || "") });
   }
   return out;
 }
@@ -1562,7 +1565,7 @@ function parseLetterboxd(text) {
   }
   /* Letterboxd sirve los carteles en carga diferida, así que llegan vacíos:
      nos quedamos con los títulos y el dibujo de reserva hace de lámina */
-  return films.map((n) => ({ n, r: houseValue(n), img: "" }));
+  return films.map((n) => ({ n, r: null, img: "" }));
 }
 function parseManual(text) {
   const out = [], seen = new Set();
@@ -1574,7 +1577,7 @@ function parseManual(text) {
     if (bar.length > 1 && /^\d{1,3}$/.test(bar[bar.length - 1].trim())) { r = clamp(parseInt(bar.pop(), 10), 1, 99); raw = bar.join(" | ").trim(); }
     if (!raw || seen.has(raw.toLowerCase())) return;
     seen.add(raw.toLowerCase());
-    out.push({ n: raw, r: r == null ? houseValue(raw) : r, img: "" });
+    out.push({ n: raw, r: r == null ? null : r, img: "" });
   });
   return out;
 }
@@ -1619,11 +1622,11 @@ function homeFoot() {
 
 function renderHome() {
   $("#vPlayers").textContent = selPlayers;
-  $("#vTheme").textContent = selTheme.name;
+  $("#vTheme").textContent = deck ? deck.label : selTheme.name;
   $("#vSlots").textContent = selSlots;
   $("#vSealed").textContent = selSealed ? "Sí" : "No";
   $("#vFirst").textContent = selFirst ? "Sí" : "No";
-  $("#vDeck").textContent = deck ? deck.label : "Tema";
+  const vd = $("#vDeck"); if (vd) vd.textContent = deck ? deck.label : "Tema";
   homeFoot();
   applyAccent(selTheme);
 }
