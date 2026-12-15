@@ -430,6 +430,26 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .t-crown{grid-column:3;grid-row:1;white-space:nowrap}
 .t-score{grid-column:4;grid-row:1}
 .t-money{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- modal de mazo propio ---------- */
+.modal-wrap{position:fixed;inset:0;z-index:120;display:none;align-items:flex-end;justify-content:center}
+.modal-wrap.open{display:flex}
+.modal-back{position:absolute;inset:0;background:rgba(0,0,0,.66);backdrop-filter:blur(3px)}
+.modal{position:relative;width:100%;max-width:560px;background:#151518;border-radius:26px 26px 0 0;
+  padding:20px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -20px 60px -20px #000;
+  animation:sheetUp .24s cubic-bezier(.2,.9,.25,1)}
+.modal h3{margin:0 0 6px;font-size:19px;font-weight:800;letter-spacing:-.01em}
+.modal-sub{margin:0 0 12px;font-size:13px;line-height:1.4;color:var(--dim)}
+.modal textarea{width:100%;min-height:96px;max-height:34vh;resize:vertical;border-radius:14px;border:1px solid var(--line);
+  background:#0f0f12;color:var(--ink);font-family:inherit;font-size:14px;padding:12px;line-height:1.4}
+.modal textarea:focus{outline:none;border-color:var(--acc)}
+.modal-msg{min-height:18px;margin:8px 2px 0;font-size:12.5px;color:var(--dim);line-height:1.35}
+.modal-msg.err{color:#ff9fb2}
+.modal-msg.ok{color:var(--acc)}
+.modal-actions{display:flex;gap:8px;margin-top:12px}
+.modal-actions .btn-start{flex:1.4;padding:15px 16px;font-size:15px}
+.modal-actions .ghost{flex:1;border-radius:999px;background:#26262b;color:#fff;font-size:14px;font-weight:800;padding:15px 16px}
+@media (min-width:620px){.modal-wrap{align-items:center}.modal{border-radius:20px}}
 </style>
 </head>
 
@@ -459,6 +479,9 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
       </button>
       <button class="srow" id="rowSealed">
         <span class="ri">✉️</span><span class="rl">Sobres a ciegas</span><span class="rv" id="vSealed">Sí</span><span class="chev">›</span>
+      </button>
+      <button class="srow" id="rowDeck">
+        <span class="ri">🎧</span><span class="rl">Mazo</span><span class="rv" id="vDeck">Tema</span><span class="chev">›</span>
       </button>
       <button class="srow" id="rowFirst">
         <span class="ri">🔒</span><span class="rl">Primera puja obligatoria</span><span class="rv" id="vFirst">Sí</span><span class="chev">›</span>
@@ -508,6 +531,20 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
     </div>
   </section>
 
+</div>
+
+<div class="modal-wrap" id="deckModal">
+  <div class="modal-back" id="deckBack"></div>
+  <div class="modal">
+    <h3 id="deckTitle">Pega el link</h3>
+    <p class="modal-sub" id="deckSub"></p>
+    <textarea id="deckInput" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    <div class="modal-msg" id="deckMsg"></div>
+    <div class="modal-actions">
+      <button class="ghost" id="deckCancel">Cancelar</button>
+      <button class="btn-start" id="deckGo">Cargar mazo</button>
+    </div>
+  </div>
 </div>
 
 <div class="sheet-wrap" id="sheetWrap">
@@ -1482,6 +1519,90 @@ let selPlayers = clamp(store.get("sb.players", 2), 2, 8);
 let selSlots = clamp(store.get("sb.slots", 3), 1, 6);
 let selSealed = store.get("sb.sealed", 1) ? 1 : 0;
 let selFirst = store.get("sb.first", 1) ? 1 : 0;
+let selDeck = store.get("sb.deck", "theme");
+let deck = store.get("sb.deckData", null);
+
+/* ---------- mazos propios: Spotify, Letterboxd o lista pegada ---------- */
+function houseValue(s) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return 38 + (h % 59);
+}
+function deckTheme() {
+  if (!deck || !deck.lots || deck.lots.length < 4) return null;
+  return { id: "custom", name: deck.label || "Tu mazo", emoji: deck.emoji || "🎧", c1: "#b7e36a", c2: "#7fae3a", fit: deck.fit || "poster", lots: deck.lots };
+}
+async function readViaReader(url) {
+  const r = await fetch("https://r.jina.ai/" + url, { headers: { Accept: "text/plain" } });
+  if (!r.ok) throw new Error("El lector ha respondido " + r.status);
+  return await r.text();
+}
+function parseSpotify(text) {
+  const re = /(https:\/\/i\.scdn\.co\/image\/[A-Za-z0-9]+)|\[([^\]\n]{1,90})\]\((https:\/\/open\.spotify\.com\/track\/[A-Za-z0-9]+)\)/g;
+  const out = [], seen = new Set();
+  let last = "", m;
+  while ((m = re.exec(text))) {
+    if (m[1]) { last = m[1]; continue; }
+    const n = (m[2] || "").trim();
+    if (!n || seen.has(n.toLowerCase())) continue;
+    seen.add(n.toLowerCase());
+    out.push({ n, r: houseValue(n), img: last || "" });
+  }
+  return out;
+}
+function parseLetterboxd(text) {
+  const re = /(https:\/\/a\.ltrbxd\.com\/[^\s)"']+\.(?:jpg|jpeg|png|webp))|\[([^\]\n]{1,90})\]\((https:\/\/letterboxd\.com\/film\/[a-z0-9\-]+\/?)\)/g;
+  const out = [], seen = new Set();
+  let last = "", m;
+  while ((m = re.exec(text))) {
+    if (m[1]) { last = m[1]; continue; }
+    const n = (m[2] || "").trim();
+    if (!n || seen.has(n.toLowerCase())) continue;
+    seen.add(n.toLowerCase());
+    out.push({ n, r: houseValue(n), img: last || "" });
+  }
+  return out;
+}
+function parseManual(text) {
+  const out = [], seen = new Set();
+  text.split(/\n+/).forEach((line) => {
+    let raw = line.replace(/^[-*\u2022\d.\s]+/, "").trim();
+    if (!raw) return;
+    let r = null;
+    const bar = raw.split(/\s*[|;]\s*/);
+    if (bar.length > 1 && /^\d{1,3}$/.test(bar[bar.length - 1].trim())) { r = clamp(parseInt(bar.pop(), 10), 1, 99); raw = bar.join(" | ").trim(); }
+    if (!raw || seen.has(raw.toLowerCase())) return;
+    seen.add(raw.toLowerCase());
+    out.push({ n: raw, r: r == null ? houseValue(raw) : r, img: "" });
+  });
+  return out;
+}
+async function buildDeckFrom(mode, raw) {
+  const val = (raw || "").trim();
+  if (!val) throw new Error("Escribe algo primero.");
+  if (mode === "manual") {
+    const lots = parseManual(val);
+    if (lots.length < 4) throw new Error("Hacen falta al menos 4 líneas.");
+    return { label: "Mi lista · " + lots.length, emoji: "📝", fit: "poster", lots };
+  }
+  if (mode === "spotify") {
+    const id = (val.match(/playlist\/([A-Za-z0-9]+)/) || [])[1] || (val.match(/spotify:playlist:([A-Za-z0-9]+)/) || [])[1];
+    if (!id) throw new Error("Ese link no parece una playlist de Spotify.");
+    const text = await readViaReader("https://open.spotify.com/playlist/" + id);
+    const lots = parseSpotify(text);
+    if (lots.length < 4) throw new Error("No he podido sacar canciones. Comprueba que la playlist es pública.");
+    return { label: "Spotify · " + lots.length, emoji: "🎧", fit: "poster", lots };
+  }
+  if (mode === "letterboxd") {
+    const user = (val.match(/letterboxd\.com\/([A-Za-z0-9_\-]+)/) || [])[1];
+    if (!user) throw new Error("Ese link no parece un perfil de Letterboxd.");
+    const text = await readViaReader("https://letterboxd.com/" + user + "/films/");
+    const lots = parseLetterboxd(text);
+    if (lots.length < 4) throw new Error("No he podido sacar películas. Comprueba que el perfil es público.");
+    return { label: "Letterboxd · " + lots.length, emoji: "🎬", fit: "poster", lots };
+  }
+  throw new Error("Mazo desconocido.");
+}
 let selTheme = THEMES.find((t) => t.id === store.get("sb.theme", "cine")) || THEMES[0];
 
 function applyAccent(theme) {
@@ -1491,7 +1612,7 @@ function applyAccent(theme) {
 }
 
 function homeFoot() {
-  const n = selTheme.lots.length;
+  const n = (deckTheme() || selTheme).lots.length;
   $("#homeFoot").textContent = selPlayers + " jugadores · " + selSlots + " huecos · " + n + " lotes en el mazo";
 }
 
@@ -1501,6 +1622,7 @@ function renderHome() {
   $("#vSlots").textContent = selSlots;
   $("#vSealed").textContent = selSealed ? "Sí" : "No";
   $("#vFirst").textContent = selFirst ? "Sí" : "No";
+  $("#vDeck").textContent = deck ? deck.label : "Tema";
   homeFoot();
   applyAccent(selTheme);
 }
@@ -1540,7 +1662,7 @@ function buildLots(theme, players, slots, sealed) {
 
 function startGame() {
   Sound.init();
-  S.theme = selTheme;
+  S.theme = deckTheme() || selTheme;
   S.slots = selSlots;
   S.sealed = !!selSealed;
   S.first = !!selFirst;
@@ -1917,7 +2039,7 @@ function init() {
   $("#rowTheme").addEventListener("click", () => {
     Sound.init();
     openSheet("Categoría", THEMES.map((t) => ({ v: t.id, e: t.emoji, label: t.name })), selTheme.id,
-      (v) => { selTheme = THEMES.find((t) => t.id === v) || THEMES[0]; renderHome(); });
+      (v) => { selTheme = THEMES.find((t) => t.id === v) || THEMES[0]; deck = null; selDeck = "theme"; store.set("sb.deckData", null); store.set("sb.deck", "theme"); renderHome(); });
   });
   $("#rowSlots").addEventListener("click", () => {
     Sound.init();
@@ -1928,6 +2050,52 @@ function init() {
     Sound.init();
     openSheet("Sobres a ciegas", [{ v: 1, e: "✉️", label: "Sí" }, { v: 0, e: "🚫", label: "No" }], selSealed,
       (v) => { selSealed = Number(v) ? 1 : 0; renderHome(); });
+  });
+  let deckMode = null;
+  const deckEls = { wrap: $("#deckModal"), title: $("#deckTitle"), sub: $("#deckSub"), input: $("#deckInput"), msg: $("#deckMsg"), go: $("#deckGo") };
+  const DECK_UI = {
+    spotify: { t: "Playlist de Spotify", s: "Pega el link de una playlist pública. El mazo se llena con sus canciones.", p: "https://open.spotify.com/playlist/…" },
+    letterboxd: { t: "Historial de Letterboxd", s: "Pega el link de tu perfil o de tu lista de películas.", p: "https://letterboxd.com/tu-usuario/films/" },
+    manual: { t: "Tu lista", s: "Una cosa por línea. Si quieres fijar la nota, añade | 87 al final.", p: "Los Beatles | 95\nCrazy Frog | 20" }
+  };
+  function deckMsg(text, cls) { deckEls.msg.textContent = text || ""; deckEls.msg.className = "modal-msg" + (cls ? " " + cls : ""); }
+  function openDeck(mode) {
+    deckMode = mode;
+    const ui = DECK_UI[mode];
+    deckEls.title.textContent = ui.t; deckEls.sub.textContent = ui.s; deckEls.input.placeholder = ui.p;
+    deckEls.input.value = ""; deckMsg(""); deckEls.go.disabled = false;
+    deckEls.wrap.classList.add("open");
+    setTimeout(() => deckEls.input.focus(), 120);
+  }
+  function closeDeck() { deckEls.wrap.classList.remove("open"); deckMode = null; }
+  $("#deckCancel").addEventListener("click", closeDeck);
+  $("#deckBack").addEventListener("click", closeDeck);
+  deckEls.go.addEventListener("click", async () => {
+    if (!deckMode) return;
+    deckEls.go.disabled = true;
+    deckMsg("Leyendo… puede tardar unos segundos.", "");
+    try {
+      const d = await buildDeckFrom(deckMode, deckEls.input.value);
+      deck = d; selDeck = deckMode;
+      store.set("sb.deckData", d); store.set("sb.deck", selDeck);
+      renderHome(); closeDeck();
+      toast("Mazo cargado: " + d.lots.length + " lotes", 1800);
+    } catch (e) {
+      deckMsg(e && e.message ? e.message : "No se ha podido cargar.", "err");
+    } finally { deckEls.go.disabled = false; }
+  });
+  $("#rowDeck").addEventListener("click", () => {
+    Sound.init();
+    openSheet("Mazo", [
+      { v: "theme", e: "🗂️", label: deck ? "Volver al tema elegido" : "El tema elegido" },
+      { v: "spotify", e: "🎧", label: "Playlist de Spotify" },
+      { v: "letterboxd", e: "🎬", label: "Historial de Letterboxd" },
+      { v: "manual", e: "📝", label: "Mi lista, una por línea" }
+    ], selDeck,
+      (v) => {
+        if (v === "theme") { deck = null; selDeck = "theme"; store.set("sb.deckData", null); store.set("sb.deck", "theme"); renderHome(); return; }
+        openDeck(v);
+      });
   });
   $("#rowFirst").addEventListener("click", () => {
     Sound.init();
