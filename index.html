@@ -1929,11 +1929,10 @@ function nextLot() {
 /* hueco de más: si alguien se ha quedado sin dinero y le sobran huecos,
    el que aún tiene dinero se los queda, a $1 cada uno */
 function grabLeftovers() {
-  if (!S.extra) return;
-  let guard = 0;
-  while (guard++ < 24) {
-    const empties = S.players.filter((p) => p.items.length < S.slots).length;
-    if (!empties) break;
+  if (!S.extra) return 0;
+  let pending = S.players.reduce((a, p) => a + Math.max(0, S.slots - p.items.length), 0);
+  let taken = 0;
+  while (pending > 0 && taken < 24) {
     const buyers = S.players.filter((p) => p.money >= 1 && p.items.length >= S.slots);
     if (!buyers.length) break;
     const entry = S.lots[S.idx];
@@ -1942,7 +1941,10 @@ function grabLeftovers() {
     S.idx++;
     buyer.money -= 1;
     buyer.items.push({ ...entry.lot, paid: 1, extra: true });
+    pending--; taken++;
   }
+  if (taken) toast("Huecos libres: se han cogido " + taken + (taken === 1 ? " pieza" : " piezas") + " más a $1", 2400);
+  return taken;
 }
 
 /* ---------- sealed ---------- */
