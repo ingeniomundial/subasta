@@ -1767,7 +1767,7 @@ function tick() {
 </script>
 <script>
 /* ---------- auction ---------- */
-function full(p) { return p.items.length >= S.slots + (S.extraRound ? 1 : 0); }
+function full(p) { return p.items.length >= S.slots; }
 function eligible(id) { return !S.cur.out.has(id); }
 function valueOf(entry) { return entry.lot.r; }
 
@@ -1801,7 +1801,7 @@ function renderColumns() {
   host.innerHTML = S.players.map((p) => {
     const isTurn = c && c.turn === p.id && !c.done && c.type !== "sealed";
     const out = c && (c.out.has(p.id) || full(p));
-    const nSlots = Math.max(S.slots + (S.extraRound ? 1 : 0), p.items.length);
+    const nSlots = S.slots;
     const cells = Array.from({ length: nSlots }, (_, i) => {
       const it = p.items[i];
       return it ? `<div class="slot filled">${artHTML(it, S.theme, true)}</div>` : `<div class="slot"></div>`;
@@ -1920,20 +1920,29 @@ function endLot() {
 function nextLot() {
   $("#passLayer").innerHTML = "";
   S.idx++;
-  S.extraRound = false;
   const everyoneFull = S.players.every((p) => full(p));
-  /* hueco de más: si alguien se ha quedado sin dinero y otro aún tiene,
-     ese otro puede llevarse una pieza por encima de sus huecos */
-  if (S.extra && !S.extraDone && everyoneFull && S.idx < S.lots.length) {
-    const rich = S.players.filter((p) => p.money > 1);
-    const poor = S.players.filter((p) => p.money <= 1);
-    if (rich.length > 0 && poor.length > 0) { S.extraDone = true; S.extraRound = true; }
-  }
   const broke = S.players.every((p) => p.money === 0 || full(p));
-  const allFull = S.players.every((p) => full(p));
-  if (S.idx >= S.lots.length || broke || allFull) { endGame(); return; }
-  if (S.extraRound) toast("Hueco de más: el que tiene dinero puede llevarse una pieza extra", 2400);
+  if (S.idx >= S.lots.length || everyoneFull || broke) { endGame(); return; }
   startLot();
+}
+
+/* hueco de más: si alguien se ha quedado sin dinero y le sobran huecos,
+   el que aún tiene dinero se los queda, a $1 cada uno */
+function grabLeftovers() {
+  if (!S.extra) return;
+  let guard = 0;
+  while (guard++ < 24) {
+    const empties = S.players.filter((p) => p.items.length < S.slots).length;
+    if (!empties) break;
+    const buyers = S.players.filter((p) => p.money >= 1 && p.items.length >= S.slots);
+    if (!buyers.length) break;
+    const entry = S.lots[S.idx];
+    if (!entry) break;
+    const buyer = buyers.slice().sort((a, b) => b.money - a.money || a.id - b.id)[0];
+    S.idx++;
+    buyer.money -= 1;
+    buyer.items.push({ ...entry.lot, paid: 1, extra: true });
+  }
 }
 
 /* ---------- sealed ---------- */
@@ -2012,6 +2021,7 @@ function revealSealed() {
 <script>
 /* ---------- results ---------- */
 function endGame() {
+  if (typeof grabLeftovers === "function") grabLeftovers();
   const ranked = S.players.map((p) => ({
     p, val: p.items.reduce((a, it) => a + (it.r == null ? 0 : it.r), 0),
     rated: p.items.filter((it) => it.r != null).length, lots: p.items.length
