@@ -1892,17 +1892,17 @@ function nextLot() {
   S.idx++;
   S.extraRound = false;
   const everyoneFull = S.players.every((p) => full(p));
-  const broke = S.players.every((p) => p.money === 0 || full(p));
-  /* hueco de más: si los demás se han quedado sin dinero, el que aún tiene
-     puede llevarse una pieza por encima de sus huecos */
-  let canExtra = false;
-  if (S.extra && !S.extraDone && everyoneFull) {
+  /* hueco de más: si alguien se ha quedado sin dinero y otro aún tiene,
+     ese otro puede llevarse una pieza por encima de sus huecos */
+  if (S.extra && !S.extraDone && everyoneFull && S.idx < S.lots.length) {
     const rich = S.players.filter((p) => p.money > 1);
     const poor = S.players.filter((p) => p.money <= 1);
-    canExtra = rich.length > 0 && poor.length > 0;
+    if (rich.length > 0 && poor.length > 0) { S.extraDone = true; S.extraRound = true; }
   }
-  if (S.idx >= S.lots.length || broke || (everyoneFull && !canExtra)) { endGame(); return; }
-  if (canExtra) { S.extraDone = true; S.extraRound = true; toast("Hueco de más: el que tenga dinero puede llevarse una pieza extra", 2200); }
+  const broke = S.players.every((p) => p.money === 0 || full(p));
+  const allFull = S.players.every((p) => full(p));
+  if (S.idx >= S.lots.length || broke || allFull) { endGame(); return; }
+  if (S.extraRound) toast("Hueco de más: el que tiene dinero puede llevarse una pieza extra", 2400);
   startLot();
 }
 
