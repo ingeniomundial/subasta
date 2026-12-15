@@ -2534,6 +2534,12 @@ function netBoot(role) {
   netListen();
 }
 
+function netClose() {
+  try { if (NET.es) NET.es.close(); } catch (e) {}
+  NET.role = null; NET.es = null; NET.guests = []; NET.names = []; NET.myId = 0; NET.conn = null;
+  const tag = $("#turnTag"); if (tag) tag.remove();
+}
+
 /* cerrar la sala siempre, aunque el DOM se haya vuelto a pintar */
 document.addEventListener("click", (e) => {
   const t = e.target && e.target.closest ? e.target.closest("#lbCancel") : null;
