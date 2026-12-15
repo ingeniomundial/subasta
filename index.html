@@ -1430,7 +1430,7 @@ function entitySVG(lot, theme, mini) {
     ${mini ? "" : `<ellipse cx="100" cy="184" rx="46" ry="9" fill="#000" opacity=".45" filter="url(#${id}bl)"/>`}
     <text x="100" y="${emojiY}" font-size="${emojiSize}" text-anchor="middle" dominant-baseline="central"
       ${mini ? "" : `filter="url(#${id}sh)"`}
-      style="font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif">${lot.e}</text>
+      style="font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif">${lot.e || (theme && theme.emoji) || "★"}</text>
   </svg>`;
 }
 
@@ -1532,7 +1532,7 @@ function houseValue(s) {
 }
 function deckTheme() {
   if (!deck || !deck.lots || deck.lots.length < 4) return null;
-  return { id: "custom", name: deck.label || "Tu mazo", emoji: deck.emoji || "🎧", c1: "#b7e36a", c2: "#7fae3a", fit: deck.fit || "poster", lots: deck.lots };
+  return { id: "custom", name: deck.label || "Tu mazo", emoji: deck.emoji || "🎧", c1: "#b7e36a", c2: "#7fae3a", c3: "#0a2a1a", glow: "183,227,106", fit: deck.fit || "poster", lots: deck.lots };
 }
 async function readViaReader(url) {
   const r = await fetch("https://r.jina.ai/" + url, { headers: { Accept: "text/plain" } });
