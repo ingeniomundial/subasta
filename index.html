@@ -451,9 +451,6 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .modal-actions .btn-start{flex:1.4;padding:15px 16px;font-size:15px}
 .modal-actions .ghost{flex:1;border-radius:999px;background:#26262b;color:#fff;font-size:14px;font-weight:800;padding:15px 16px}
 @media (min-width:620px){.modal-wrap{align-items:center}.modal{border-radius:20px}}
-</style>
-</head>
-
 /* ---------- home: pantallas bajas en vertical ---------- */
 @media (orientation:portrait) and (max-height:770px){
   .logo-num{font-size:clamp(52px,13vh,74px)}
@@ -478,6 +475,21 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
   .btn-start{padding:13px 18px;font-size:16px}
   .netlink{margin-top:10px}
 }
+.btn-alt{
+  width:100%;margin-top:10px;padding:12px 18px;border-radius:999px;display:flex;align-items:center;gap:10px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.16);color:#fff;font-size:15px;font-weight:800;
+  text-align:left;transition:background .16s ease, transform .16s ease;
+}
+.btn-alt:active{background:rgba(255,255,255,.12);transform:scale(.99)}
+.btn-alt .ba-ico{font-size:17px;line-height:1}
+.btn-alt .ba-sub{margin-left:auto;font-size:11px;font-weight:600;color:var(--faint);letter-spacing:.02em;max-width:52%;text-align:right}
+@media (orientation:portrait) and (max-height:770px){
+  .btn-alt{margin-top:8px;padding:10px 16px;font-size:14px}
+  .btn-alt .ba-sub{display:none}
+}
+</style>
+</head>
+
 <body>
 <div class="bokeh" id="bokeh"></div>
 <div id="app">
@@ -511,6 +523,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
     <div class="home-right">
     <div class="home-spacer"></div>
     <button class="btn-start" id="btnStart">Comienza el juego</button>
+    <button class="btn-alt" id="btnOnline"><span class="ba-ico">📶</span>Cada uno en su móvil<span class="ba-sub">crea una sala o entra con un código</span></button>
     <div class="home-foot" id="homeFoot">2 jugadores · 3 huecos · 6 lotes</div>
     </div>
     </div>
@@ -2447,17 +2460,13 @@ function netBoot(role) {
 
 /* --- entrada desde el inicio --- */
 (function () {
-  const btn = document.createElement("button");
-  btn.className = "netlink";
-  btn.id = "btnOnline";
-  btn.innerHTML = "📶 Cada uno en su móvil <span>›</span>";
-  const anchor = $(".explainer") || $(".settings");
-  if (anchor && anchor.parentNode) anchor.insertAdjacentElement("afterend", btn);
+  const btn = $("#btnOnline");
+  if (!btn) return;
   btn.addEventListener("click", () => {
     Sound.init(); Sound.tap();
     openSheet("Cada uno en su móvil", [
-      { v: "host", e: "📡", label: "Crear una sala" },
-      { v: "guest", e: "📱", label: "Entrar con un código" }
+      { v: "host", e: "📡", label: "Crear una sala y dar el código" },
+      { v: "guest", e: "📱", label: "Entrar con el código de otro" }
     ], "", (v) => { if (v === "host") hostLobby(); else guestLobby(); });
   });
 })();
