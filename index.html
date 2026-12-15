@@ -481,6 +481,9 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
       <button class="srow" id="rowSealed">
         <span class="ri">✉️</span><span class="rl">Sobres a ciegas</span><span class="rv" id="vSealed">Sí</span><span class="chev">›</span>
       </button>
+      <button class="srow" id="rowExtra">
+        <span class="ri">➕</span><span class="rl">Hueco de más</span><span class="rv" id="vExtra">Sí</span><span class="chev">›</span>
+      </button>
       <button class="srow" id="rowFirst">
         <span class="ri">🔒</span><span class="rl">Primera puja obligatoria</span><span class="rv" id="vFirst">Sí</span><span class="chev">›</span>
       </button>
@@ -1517,6 +1520,7 @@ let selPlayers = clamp(store.get("sb.players", 2), 2, 8);
 let selSlots = clamp(store.get("sb.slots", 3), 1, 6);
 let selSealed = store.get("sb.sealed", 1) ? 1 : 0;
 let selFirst = store.get("sb.first", 1) ? 1 : 0;
+let selExtra = store.get("sb.extra", 1) ? 1 : 0;
 let selDeck = store.get("sb.deck", "theme");
 let deck = store.get("sb.deckData", null);
 
@@ -1626,6 +1630,7 @@ function renderHome() {
   $("#vSlots").textContent = selSlots;
   $("#vSealed").textContent = selSealed ? "Sí" : "No";
   $("#vFirst").textContent = selFirst ? "Sí" : "No";
+  $("#vExtra").textContent = selExtra ? "Sí" : "No";
   const vd = $("#vDeck"); if (vd) vd.textContent = deck ? deck.label : "Tema";
   homeFoot();
   applyAccent(selTheme);
@@ -1670,6 +1675,9 @@ function startGame() {
   S.slots = selSlots;
   S.sealed = !!selSealed;
   S.first = !!selFirst;
+  S.extra = !!selExtra;
+  S.extraRound = false;
+  S.extraDone = false;
   S.players = Array.from({ length: selPlayers }, (_, i) => ({
     id: i, name: "Jugador " + (i + 1), color: PLAYER_COLORS[i % PLAYER_COLORS.length],
     money: 20, items: []
@@ -1681,6 +1689,7 @@ function startGame() {
   store.set("sb.slots", selSlots);
   store.set("sb.sealed", selSealed);
   store.set("sb.first", selFirst);
+  store.set("sb.extra", selExtra);
   store.set("sb.theme", selTheme.id);
   applyAccent(S.theme);
   showScreen("auction");
@@ -1728,7 +1737,7 @@ function tick() {
 </script>
 <script>
 /* ---------- auction ---------- */
-function full(p) { return p.items.length >= S.slots; }
+function full(p) { return p.items.length >= S.slots + (S.extraRound ? 1 : 0); }
 function eligible(id) { return !S.cur.out.has(id); }
 function valueOf(entry) { return entry.lot.r; }
 
@@ -1762,7 +1771,8 @@ function renderColumns() {
   host.innerHTML = S.players.map((p) => {
     const isTurn = c && c.turn === p.id && !c.done && c.type !== "sealed";
     const out = c && (c.out.has(p.id) || full(p));
-    const cells = Array.from({ length: S.slots }, (_, i) => {
+    const nSlots = Math.max(S.slots + (S.extraRound ? 1 : 0), p.items.length);
+    const cells = Array.from({ length: nSlots }, (_, i) => {
       const it = p.items[i];
       return it ? `<div class="slot filled">${artHTML(it, S.theme, true)}</div>` : `<div class="slot"></div>`;
     }).join("");
@@ -1771,7 +1781,7 @@ function renderColumns() {
         <div class="pcol-name">${esc(p.name)}</div>
         <div class="pmoney num">${money(p.money)}</div>
       </div>
-      <div class="slots" style="--rows:${S.slots}">${cells}</div>
+      <div class="slots" style="--rows:${nSlots}">${cells}</div>
     </div>`;
   }).join("");
 }
@@ -1880,9 +1890,19 @@ function endLot() {
 function nextLot() {
   $("#passLayer").innerHTML = "";
   S.idx++;
+  S.extraRound = false;
   const everyoneFull = S.players.every((p) => full(p));
   const broke = S.players.every((p) => p.money === 0 || full(p));
-  if (S.idx >= S.lots.length || everyoneFull || broke) { endGame(); return; }
+  /* hueco de más: si los demás se han quedado sin dinero, el que aún tiene
+     puede llevarse una pieza por encima de sus huecos */
+  let canExtra = false;
+  if (S.extra && !S.extraDone && everyoneFull && !broke) {
+    const rich = S.players.filter((p) => p.money > 0);
+    const short = S.players.filter((p) => p.items.length < S.slots);
+    canExtra = rich.length > 0 && short.length > 0;
+  }
+  if (S.idx >= S.lots.length || broke || (everyoneFull && !canExtra)) { endGame(); return; }
+  if (canExtra) { S.extraDone = true; S.extraRound = true; toast("Hueco de más: el que tenga dinero puede llevarse una pieza extra", 2200); }
   startLot();
 }
 
