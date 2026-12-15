@@ -2172,7 +2172,7 @@ init();
 </style>
 <script>
 /* ---------- online: cada uno en su móvil (WebRTC, sala por código) ---------- */
-const NET = { role: null, code: null, peer: null, conns: [], myId: 0, names: [], shownEnd: false, hostName: "" };
+const NET = { role: null, code: null, self: Math.random().toString(36).slice(2, 9), myId: 0, names: [], guests: [], es: null, shownEnd: false, hostName: "" };
 
 function netCode() {
   const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -2204,10 +2204,55 @@ let syncTimer = null;
 function netSync() {
   if (NET.role !== "host") return;
   clearTimeout(syncTimer);
-  syncTimer = setTimeout(() => {
-    const msg = { t: "state", s: packS() };
-    NET.conns.forEach((c) => { try { if (c.open) c.send(msg); } catch (e) {} });
-  }, 40);
+  syncTimer = setTimeout(() => netPub({ t: "state", s: packS() }), 60);
+}
+
+/* --- transporte: sala por topic de ntfy (HTTP puro, sin servidor propio) --- */
+function netTopic() { return "subasta-" + String(NET.code || "").toLowerCase(); }
+function netPub(msg) {
+  msg.s = NET.self;
+  return fetch("https://ntfy.sh/" + netTopic(), { method: "POST", body: JSON.stringify(msg) }).catch(() => {});
+}
+function netListen() {
+  if (NET.es) { try { NET.es.close(); } catch (e) {} }
+  const es = new EventSource("https://ntfy.sh/" + netTopic() + "/sse");
+  NET.es = es;
+  es.onmessage = (ev) => {
+    let d, m;
+    try { d = JSON.parse(ev.data); } catch (e) { return; }
+    if (d.event !== "message" || !d.message) return;
+    try { m = JSON.parse(d.message); } catch (e) { return; }
+    if (m.s === NET.self) return;
+    netOnMsg(m);
+  };
+  es.onerror = () => {};
+}
+function netOnMsg(m) {
+  if (NET.role === "host") {
+    if (m.t === "join") {
+      if (!NET.guests.some((g) => g.sid === m.s)) NET.guests.push({ sid: m.s, name: String(m.name || "Jugador").slice(0, 12) });
+      NET.guests.forEach((g, i) => { g.id = i + 1; });
+      netPub({ t: "welcome", id: NET.guests.find((g) => g.sid === m.s).id, to: m.s });
+      lobbyRefresh();
+      if (S.started) netSync();
+      return;
+    }
+    if (m.t === "act" && S.cur && !S.cur.done) {
+      const g = NET.guests.find((x) => x.sid === m.s);
+      const p = S.players[S.cur.turn];
+      if (!g || !p || p.id !== g.id) return;
+      if (m.a === "bid") _doBid(Number(m.v) || 0);
+      else if (m.a === "pass") _doPass();
+    }
+    return;
+  }
+  if (NET.role === "guest") {
+    if (m.t === "welcome" && (!m.to || m.to === NET.self)) {
+      NET.myId = m.id; closeLobby(); toast("Dentro · eres el jugador " + (m.id + 1), 1600);
+      return;
+    }
+    if (m.t === "state") { unpackS(m.s); netRender(); }
+  }
 }
 
 function guestTag() {
@@ -2261,10 +2306,7 @@ doPass = function () {
 };
 renderActions = function () { _renderActions(); if (NET.role === "guest") guestTag(); };
 
-function netSend(msg) {
-  if (!NET.peer || !NET.conn || !NET.conn.open) { toast("Sin conexión con la sala"); return; }
-  try { NET.conn.send(msg); } catch (e) {}
-}
+function netSend(msg) { netPub(msg); }
 
 /* --- lobby --- */
 function lobbyEl(html) {
@@ -2290,11 +2332,10 @@ function hostLobby() {
   $("#lbCancel").addEventListener("click", () => { netClose(); closeLobby(); });
   $("#lbGo").addEventListener("click", () => {
     const host = ($("#lbNameIn").value || "").trim() || "Tú";
-    const guests = NET.conns.filter((c) => c.open && c.__name).map((c) => c.__name);
+    const guests = NET.guests.map((g) => g.name);
     if (!guests.length) { $("#lbMsg").textContent = "Falta al menos otro jugador."; return; }
     NET.hostName = host;
     NET.names = [host].concat(guests);
-    NET.conns.filter((c) => c.open && c.__name).forEach((c) => { try { c.send({ t: "names", names: NET.names }); } catch (e) {} });
     selPlayers = NET.names.length;
     selSealed = 0;
     closeLobby();
@@ -2303,13 +2344,14 @@ function hostLobby() {
   });
   lobbyRefresh();
   netBoot("host");
+  setTimeout(() => { const n = $("#lbNameIn"); if (n) n.addEventListener("input", lobbyRefresh); }, 50);
 }
 function lobbyRefresh() {
   const list = $("#lbList");
   if (!list) return;
-  const guests = NET.conns.filter((c) => c.open && c.__name);
+  const guests = NET.guests;
   list.innerHTML = '<div class="lb-row"><i>👑</i>' + esc(($("#lbNameIn") && $("#lbNameIn").value.trim()) || "Tú") + "</div>" +
-    (guests.length ? guests.map((c) => '<div class="lb-row"><i>📱</i>' + esc(c.__name) + "</div>").join("")
+    (guests.length ? guests.map((c) => '<div class="lb-row"><i>📱</i>' + esc(c.name) + "</div>").join("")
       : '<div class="lb-row" style="opacity:.5"><i>…</i>esperando jugadores</div>');
 }
 
@@ -2328,78 +2370,16 @@ function guestLobby() {
     const name = ($("#lbNameIn").value || "").trim() || "Jugador";
     if (code.length < 4) { $("#lbMsg").textContent = "Escribe el código de la sala."; return; }
     $("#lbMsg").textContent = "Conectando…";
-    netBoot("guest", code, name);
+    NET.code = code;
+    netBoot("guest");
+    setTimeout(() => netPub({ t: "join", name: name }), 500);
+    setTimeout(() => { const m = $("#lbMsg"); if (m && m.textContent === "Conectando…") m.textContent = "Sin respuesta. Comprueba el código."; }, 9000);
   });
 }
 
-function netBoot(role, code, name) {
-  const start = () => {
-    if (role === "host") {
-      NET.peer = new Peer("subasta-" + NET.code, { debug: 0 });
-      NET.peer.on("open", () => { $("#lbMsg").textContent = ""; });
-      NET.peer.on("error", (e) => {
-        const m = $("#lbMsg");
-        if (m) m.textContent = e && e.type === "unavailable-id" ? "Ese código ya está en uso. Prueba otra vez." : "No se ha podido crear la sala. Revisa la conexión.";
-      });
-      NET.peer.on("connection", (conn) => {
-        NET.conns.push(conn);
-        conn.on("open", () => { lobbyRefresh(); });
-        conn.on("data", (d) => netHostData(conn, d));
-        conn.on("close", () => { conn.open = false; conn.__name = null; lobbyRefresh(); });
-      });
-      return;
-    }
-    NET.peer = new Peer({ debug: 0 });
-    NET.peer.on("error", (e) => {
-      const m = $("#lbMsg");
-      if (m) m.textContent = e && e.type === "peer-unavailable" ? "No hay ninguna sala con ese código." : "No se ha podido conectar. Revisa la conexión.";
-    });
-    NET.peer.on("open", () => {
-      const conn = NET.peer.connect("subasta-" + code, { reliable: true });
-      NET.conn = conn;
-      conn.on("open", () => { conn.send({ t: "join", name: name }); $("#lbMsg").textContent = ""; });
-      conn.on("data", (d) => netGuestData(d));
-      conn.on("close", () => { if (NET.role === "guest") { toast("Se ha cortado la sala"); showScreen("home"); renderHome(); } });
-    });
-  };
-  if (typeof Peer !== "undefined") { start(); return; }
-  const s = document.createElement("script");
-  s.src = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
-  s.onload = start;
-  s.onerror = () => { const m = $("#lbMsg"); if (m) m.textContent = "No he podido cargar el modo online. Prueba otra vez o jugad en un solo móvil."; };
-  document.head.appendChild(s);
-}
-
-function netHostData(conn, d) {
-  if (!d || !d.t) return;
-  if (d.t === "join") {
-    conn.__name = String(d.name || "Jugador").slice(0, 12);
-    const idx = NET.conns.filter((c) => c.__name && c !== conn).length + 1;
-    conn.__id = idx;
-    try { conn.send({ t: "welcome", id: idx }); } catch (e) {}
-    if (S.started && S.players.length > idx) { conn.send({ t: "state", s: packS() }); }
-    lobbyRefresh();
-    return;
-  }
-  if (d.t === "act" && S.cur && !S.cur.done && NET.role === "host") {
-    const p = S.players[S.cur.turn];
-    if (!p || p.id !== conn.__id) return;
-    if (d.a === "bid") _doBid(Number(d.v) || 0);
-    else if (d.a === "pass") _doPass();
-  }
-}
-
-function netGuestData(d) {
-  if (!d || !d.t) return;
-  if (d.t === "welcome") { NET.myId = d.id; closeLobby(); toast("Dentro · eres el jugador " + (d.id + 1), 1600); return; }
-  if (d.t === "state") { unpackS(d.s); netRender(); }
-}
-
-function netClose() {
-  try { if (NET.conn) NET.conn.close(); } catch (e) {}
-  try { if (NET.peer) NET.peer.destroy(); } catch (e) {}
-  NET.role = null; NET.peer = null; NET.conn = null; NET.conns = []; NET.names = []; NET.myId = 0;
-  const tag = $("#turnTag"); if (tag) tag.remove();
+function netBoot(role) {
+  if (role === "host") { netListen(); return; }
+  netListen();
 }
 
 /* --- entrada desde el inicio --- */
