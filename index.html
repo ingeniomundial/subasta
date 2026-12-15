@@ -1560,8 +1560,9 @@ function parseLetterboxd(text) {
     seen.add(n.toLowerCase());
     films.push(n);
   }
-  const posters = [...text.matchAll(/https:\/\/a\.ltrbxd\.com\/resized\/film-poster\/[^\s)"']+/g)].map((x) => x[0]);
-  return films.map((n, i) => ({ n, r: houseValue(n), img: posters[i] || "" }));
+  /* Letterboxd sirve los carteles en carga diferida, así que llegan vacíos:
+     nos quedamos con los títulos y el dibujo de reserva hace de lámina */
+  return films.map((n) => ({ n, r: houseValue(n), img: "" }));
 }
 function parseManual(text) {
   const out = [], seen = new Set();
