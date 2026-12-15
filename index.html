@@ -177,7 +177,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .pcol.active .pmoney{background:var(--acc);color:var(--acc-ink)}
 .pstar{font-size:10.5px;font-weight:800;color:var(--dim);letter-spacing:.04em}
 .pcol.active .pstar{color:var(--acc)}
-.slots{display:grid;grid-template-columns:1fr;grid-template-rows:repeat(var(--rows,3),minmax(0,1fr));gap:6px;min-height:0;flex:1;overflow:hidden}
+.slots{display:grid;grid-template-columns:1fr;grid-template-rows:repeat(var(--rows,3),minmax(0,1fr));gap:6px;min-height:0;flex:1;overflow:hidden;align-content:start;max-height:calc(var(--rows,3) * 176px)}
 
 .slot{
   position:relative;min-height:0;border-radius:15px;border:2px dashed rgba(255,255,255,.16);
