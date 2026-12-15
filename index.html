@@ -2283,13 +2283,13 @@ function hostLobby() {
     <div class="lb-code">${NET.code}</div>
     <div class="lb-sub">Que cada uno abra esta misma web, toque «Entrar con un código» y escriba este código. Todos a la vez, cada uno en su móvil.</div>
     <div class="lb-list" id="lbList"></div>
-    <input class="lb-input" id="lbName" placeholder="Tu nombre" maxlength="12" value="">
+    <input class="lb-input" id="lbNameIn" placeholder="Tu nombre" maxlength="12" value="">
     <button class="btn-start" id="lbGo">Empezar</button>
     <button class="ghost" id="lbCancel">Cancelar</button>
     <div class="lb-msg" id="lbMsg"></div>`);
   $("#lbCancel").addEventListener("click", () => { netClose(); closeLobby(); });
   $("#lbGo").addEventListener("click", () => {
-    const host = ($("#lbName").value || "").trim() || "Tú";
+    const host = ($("#lbNameIn").value || "").trim() || "Tú";
     const guests = NET.conns.filter((c) => c.open && c.__name).map((c) => c.__name);
     if (!guests.length) { $("#lbMsg").textContent = "Falta al menos otro jugador."; return; }
     NET.hostName = host;
@@ -2308,7 +2308,7 @@ function lobbyRefresh() {
   const list = $("#lbList");
   if (!list) return;
   const guests = NET.conns.filter((c) => c.open && c.__name);
-  list.innerHTML = '<div class="lb-row"><i>👑</i>' + esc(($("#lbName") && $("#lbName").value.trim()) || "Tú") + "</div>" +
+  list.innerHTML = '<div class="lb-row"><i>👑</i>' + esc(($("#lbNameIn") && $("#lbNameIn").value.trim()) || "Tú") + "</div>" +
     (guests.length ? guests.map((c) => '<div class="lb-row"><i>📱</i>' + esc(c.__name) + "</div>").join("")
       : '<div class="lb-row" style="opacity:.5"><i>…</i>esperando jugadores</div>');
 }
@@ -2318,14 +2318,14 @@ function guestLobby() {
   lobbyEl(`
     <div class="lb-kicker">Entrar en una sala</div>
     <input class="lb-input num" id="lbCodeIn" placeholder="CÓDIGO" maxlength="6" autocapitalize="characters">
-    <input class="lb-input" id="lbName" placeholder="Tu nombre" maxlength="12">
+    <input class="lb-input" id="lbNameIn" placeholder="Tu nombre" maxlength="12">
     <button class="btn-start" id="lbJoin">Entrar</button>
     <button class="ghost" id="lbCancel">Cancelar</button>
     <div class="lb-msg" id="lbMsg"></div>`);
   $("#lbCancel").addEventListener("click", () => { netClose(); closeLobby(); });
   $("#lbJoin").addEventListener("click", () => {
     const code = ($("#lbCodeIn").value || "").trim().toUpperCase();
-    const name = ($("#lbName").value || "").trim() || "Jugador";
+    const name = ($("#lbNameIn").value || "").trim() || "Jugador";
     if (code.length < 4) { $("#lbMsg").textContent = "Escribe el código de la sala."; return; }
     $("#lbMsg").textContent = "Conectando…";
     netBoot("guest", code, name);
