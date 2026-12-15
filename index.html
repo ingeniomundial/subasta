@@ -580,6 +580,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
       <button class="ghost" id="deckCancel">Cancelar</button>
       <button class="btn-start" id="deckGo">Cargar mazo</button>
     </div>
+    <button class="ghost" id="deckToList">Pegar mi lista, una por línea</button>
   </div>
 </div>
 
@@ -2096,7 +2097,7 @@ function endGame() {
       return `<div class="t-cell" style="animation-delay:${(0.04 * i + 0.03 * j).toFixed(2)}s">${artHTML(it, S.theme, true)}
         <div class="cn">${esc(it.n)}</div>${rate}${tag}</div>`;
     }).join("");
-    const empties = Math.max(0, Math.min(maxItems, 4) - r.p.items.length);
+    const empties = Math.max(0, Math.min(Math.min(maxItems, 4), S.slots) - r.p.items.length);
     let empty = "";
     for (let e = 0; e < empties; e++) empty += '<div class="t-cell empty"><div class="cn">—</div></div>';
     return `<div class="team${i === 0 ? " first" : ""}" style="animation-delay:${(0.07 * i).toFixed(2)}s">
@@ -2183,10 +2184,17 @@ function init() {
     const ui = DECK_UI[mode];
     deckEls.title.textContent = ui.t; deckEls.sub.textContent = ui.s; deckEls.input.placeholder = ui.p;
     deckEls.input.value = ""; deckMsg(""); deckEls.go.disabled = false;
+    const toList = $("#deckToList"); if (toList) toList.style.display = mode === "manual" ? "none" : "block";
     deckEls.wrap.classList.add("open");
     setTimeout(() => deckEls.input.focus(), 120);
   }
   function closeDeck() { deckEls.wrap.classList.remove("open"); deckMsg(""); deckMode = null; }
+  $("#deckToList").addEventListener("click", () => {
+    const keep = deckEls.input.value;
+    openDeck("manual");
+    if (keep) deckEls.input.value = keep;
+    deckMsg("");
+  });
   $("#deckCancel").addEventListener("click", closeDeck);
   $("#deckBack").addEventListener("click", closeDeck);
   deckEls.go.addEventListener("click", async () => {
@@ -2286,6 +2294,17 @@ init();
 .turn-tag{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:4;
   font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:6px 13px;border-radius:999px;
   background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.16);color:var(--acc);pointer-events:none}
+.lobby-card{width:100%;max-width:380px;gap:11px}
+.lb-code{font-size:52px;letter-spacing:.2em;padding:10px 0 12px;border-radius:16px;border:1px dashed rgba(255,255,255,.22);background:rgba(255,255,255,.03)}
+.lb-code:active{background:rgba(255,255,255,.07)}
+.lb-hint{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);text-align:center;margin-top:-4px}
+.lb-row{gap:9px;padding:9px 12px;font-size:14px}
+.lb-row b{font-weight:800}
+.lb-row .dot{width:8px;height:8px;border-radius:50%;background:var(--acc);flex:0 0 auto}
+.lb-row .tag{margin-left:auto;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.lb-go{margin-top:2px}
+.lb-go small{display:block;font-size:11px;font-weight:600;color:rgba(255,255,255,.55);margin-top:3px;letter-spacing:0}
+.lb-input.num{font-size:26px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}
 </style>
 <script>
 /* ---------- online: cada uno en su móvil (WebRTC, sala por código) ---------- */
@@ -2445,14 +2464,19 @@ function hostLobby() {
   NET.code = netCode();
   lobbyEl(`
     <div class="lb-kicker">Sala creada</div>
-    <div class="lb-code">${NET.code}</div>
-    <div class="lb-sub">Que cada uno abra esta misma web, toque «Entrar con un código» y escriba este código. Todos a la vez, cada uno en su móvil.</div>
+    <button class="lb-code" id="lbCodeBtn">${NET.code}</button>
+    <div class="lb-hint">Toca el código para copiarlo</div>
+    <div class="lb-sub">Cada uno abre esta web en su móvil, toca «Cada uno en su móvil» y elige «Entrar con el código de otro».</div>
     <div class="lb-list" id="lbList"></div>
     <input class="lb-input" id="lbNameIn" placeholder="Tu nombre" maxlength="12" value="">
-    <button class="btn-start" id="lbGo">Empezar</button>
+    <button class="btn-start lb-go" id="lbGo">Empezar<small id="lbGoSub">falta al menos otro jugador</small></button>
     <button class="ghost" id="lbCancel">Cancelar</button>
     <div class="lb-msg" id="lbMsg"></div>`);
   $("#lbCancel").addEventListener("click", () => { netClose(); closeLobby(); });
+  $("#lbCodeBtn").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(NET.code); toast("Código copiado", 1200); }
+    catch (e) { toast("Código: " + NET.code, 1800); }
+  });
   $("#lbGo").addEventListener("click", () => {
     const host = ($("#lbNameIn").value || "").trim() || "Tú";
     const guests = NET.guests.map((g) => g.name);
@@ -2472,34 +2496,39 @@ function hostLobby() {
 function lobbyRefresh() {
   const list = $("#lbList");
   if (!list) return;
-  const guests = NET.guests;
-  list.innerHTML = '<div class="lb-row"><i>👑</i>' + esc(($("#lbNameIn") && $("#lbNameIn").value.trim()) || "Tú") + "</div>" +
-    (guests.length ? guests.map((c) => '<div class="lb-row"><i>📱</i>' + esc(c.name) + "</div>").join("")
-      : '<div class="lb-row" style="opacity:.5"><i>…</i>esperando jugadores</div>');
+  const mine = (($("#lbNameIn") || {}).value || "").trim() || "Tú";
+  list.innerHTML = '<div class="lb-row"><span class="dot"></span><b>' + esc(mine) + '</b><span class="tag">tú</span></div>' +
+    NET.guests.map((g) => '<div class="lb-row"><span class="dot"></span><b>' + esc(g.name) + '</b><span class="tag">dentro</span></div>').join("") +
+    (NET.guests.length ? "" : '<div class="lb-row" style="opacity:.55"><span class="dot" style="background:#666"></span>esperando a los demás…</div>');
+  const go = $("#lbGo"), sub = $("#lbGoSub");
+  if (go) go.disabled = NET.guests.length === 0;
+  if (sub) sub.textContent = NET.guests.length ? NET.guests.length + 1 + " jugadores listos" : "falta al menos otro jugador";
 }
-
 function guestLobby() {
   NET.role = "guest";
   lobbyEl(`
     <div class="lb-kicker">Entrar en una sala</div>
-    <input class="lb-input num" id="lbCodeIn" placeholder="CÓDIGO" maxlength="6" autocapitalize="characters">
+    <div class="lb-sub">Escribe el código que te ha pasado el que creó la sala.</div>
+    <input class="lb-input num" id="lbCodeIn" placeholder="CÓDIGO" maxlength="6" autocapitalize="characters" autocomplete="off">
     <input class="lb-input" id="lbNameIn" placeholder="Tu nombre" maxlength="12">
     <button class="btn-start" id="lbJoin">Entrar</button>
     <button class="ghost" id="lbCancel">Cancelar</button>
     <div class="lb-msg" id="lbMsg"></div>`);
   $("#lbCancel").addEventListener("click", () => { netClose(); closeLobby(); });
-  $("#lbJoin").addEventListener("click", () => {
+  const go = () => {
     const code = ($("#lbCodeIn").value || "").trim().toUpperCase();
     const name = ($("#lbNameIn").value || "").trim() || "Jugador";
     if (code.length < 4) { $("#lbMsg").textContent = "Escribe el código de la sala."; return; }
     $("#lbMsg").textContent = "Conectando…";
     NET.code = code;
     netBoot("guest");
-    setTimeout(() => netPub({ t: "join", name: name }), 500);
+    setTimeout(() => netPub({ t: "join", name: name }), 400);
     setTimeout(() => { const m = $("#lbMsg"); if (m && m.textContent === "Conectando…") m.textContent = "Sin respuesta. Comprueba el código."; }, 9000);
-  });
+  };
+  $("#lbJoin").addEventListener("click", go);
+  $("#lbCodeIn").addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+  setTimeout(() => { const c = $("#lbCodeIn"); if (c) c.focus(); }, 150);
 }
-
 function netBoot(role) {
   if (role === "host") { netListen(); return; }
   netListen();
