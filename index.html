@@ -305,7 +305,97 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
   #screen-home{overflow-y:auto}
 }
 @media (min-width:620px){
-  .screen{max-width:540px;margin:0 auto;left:0;right:0}
+  #screen-home{max-width:560px;margin:0 auto;left:0;right:0}
+}
+
+
+/* ---------- home: columnas ---------- */
+.home-inner{flex:1;min-height:0;display:flex;flex-direction:column}
+.home-left,.home-right{display:flex;flex-direction:column;min-height:0}
+
+/* ---------- equipos en resultados ---------- */
+.teams-wrap{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin:0 -2px;padding:0 2px}
+.teams{display:flex;flex-direction:column;gap:9px;padding-bottom:6px}
+.team{
+  border-radius:20px;background:#141417;border:1.5px solid var(--line);padding:9px 10px 10px;
+  animation:floatUp .4s ease both;
+}
+.team.first{border-color:var(--acc);background:rgba(255,255,255,.055);box-shadow:0 0 34px -18px var(--acc)}
+.t-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.t-pos{flex:0 0 auto;width:22px;height:22px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:900;background:#26262b;color:var(--dim);font-variant-numeric:tabular-nums}
+.team.first .t-pos{background:var(--acc);color:var(--acc-ink)}
+.t-main{flex:1;min-width:0}
+.t-name{font-size:14px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-money{font-size:10px;color:var(--faint);font-weight:700;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-crown{flex:0 0 auto;font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.t-score{flex:0 0 auto;font-size:20px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.team.first .t-score{color:var(--acc)}
+.t-grid{display:grid;gap:7px}
+.t-cell{
+  display:flex;flex-direction:column;min-width:0;border-radius:14px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015));
+  border:1px solid var(--line);padding:5px 5px 6px;text-align:center;
+  animation:floatUp .42s ease both;
+}
+.t-cell.empty{border-style:dashed;opacity:.5;justify-content:center;min-height:60px}
+.t-cell .artbox{position:relative;width:100%;aspect-ratio:1/1;border-radius:10px;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015))}
+.t-cell svg{width:100%;height:auto;display:block}
+.t-cell .cn{font-size:9.5px;line-height:1.14;color:var(--dim);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-rate{font-size:12.5px;font-weight:900;color:var(--acc);margin-top:1px;font-variant-numeric:tabular-nums}
+.t-rate.low{color:#ff9fb2}
+.t-tag{font-size:8px;font-weight:900;letter-spacing:.08em;margin-top:1px}
+.t-tag.good{color:var(--acc)}
+.t-tag.bad{color:#ff9fb2}
+
+/* ---------- escritorio / pantalla ancha ---------- */
+@media (min-width:900px){
+  #screen-home{max-width:none;left:0;right:0;padding:34px 40px 30px}
+  .home-inner{display:grid;grid-template-columns:1fr 1fr;gap:0 56px;align-items:center;max-width:1080px;margin:0 auto;width:100%}
+  .home-left{justify-content:center}
+  .home-top{display:none}
+  .home-gap{height:22px}
+  .logo{text-align:left;padding:0}
+  .logo-num{font-size:clamp(96px,11vw,150px)}
+  .logo-word{font-size:clamp(30px,3.4vw,44px);margin-top:16px}
+  .explainer{margin:26px 0 0;text-align:left;font-size:16px;max-width:40ch}
+  .home-right{justify-content:center}
+  .srow{padding:20px 22px}
+  .srow .rl{font-size:18px}
+  .srow .rv{font-size:17px}
+  .home-spacer{flex:0 0 22px;min-height:0}
+  .btn-start{padding:20px 24px;font-size:18px}
+  .home-foot{font-size:12px;margin-top:14px}
+
+  #screen-auction.active{
+    display:grid;grid-template-columns:minmax(300px,.92fr) minmax(420px,1.08fr);
+    grid-template-rows:minmax(0,1fr) auto;gap:16px 30px;
+    max-width:1200px;margin:0 auto;left:0;right:0;padding:28px 34px;
+  }
+  #screen-auction .lot-head{grid-column:1;grid-row:1;flex-direction:column;align-items:flex-start;gap:14px;padding-right:0;min-height:0}
+  #screen-auction .lot-art{width:100%;max-width:420px;aspect-ratio:1/1}
+  #screen-auction .lot-meta{padding:0}
+  #screen-auction .lot-title{font-size:clamp(30px,3.2vw,44px);text-align:left;line-height:.95}
+  #screen-auction .lot-label{text-align:left;font-size:12px;margin-top:10px}
+  #screen-auction .price-pill{font-size:24px;padding:7px 18px;border-radius:14px}
+  #screen-auction .columns{grid-column:2;grid-row:1;min-height:0;overflow:visible}
+  #screen-auction .actionbar{grid-column:2;grid-row:2;padding-top:0}
+  #screen-auction .x-btn{top:2px;right:2px}
+  .pcol{max-width:300px;padding:12px 12px}
+  .pcol-name{font-size:15px}
+  .pcol-head{gap:7px}
+  .pmoney{font-size:14px;padding:4px 13px}
+  .pstar{font-size:11.5px}
+
+  #screen-results.active{max-width:1100px;margin:0 auto;left:0;right:0;padding:30px 34px 26px;gap:14px}
+  .res-hero h1{font-size:clamp(38px,4.4vw,58px)}
+  .res-hero p{font-size:14.5px}
+  .teams{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
+  .t-cell .cn{font-size:11px}
+  .t-rate{font-size:14px}
+  .t-name{font-size:16px}
+  .t-score{font-size:24px}
+  .res-actions{max-width:560px;margin:0 auto;width:100%}
+  .lightbox .lb-art{width:min(70vw,900px);height:min(72vh,760px)}
 }
 
 /* ---------- recorte de imagenes ---------- */
@@ -328,13 +418,17 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 <div id="app">
 
   <section id="screen-home" class="screen active">
+    <div class="home-inner">
+    <div class="home-left">
     <div class="home-top"></div>
     <div class="logo">
       <span class="logo-num">$20</span>
       <span class="logo-word"><span class="bars"><i></i><i></i><i></i></span>SUBASTA</span>
     </div>
     <div class="home-gap"></div>
-
+    <p class="explainer">Todos tenéis $20. Pujad por los mejores objetos. ¿Quién hace la mejor selección?</p>
+    </div>
+    <div class="home-right">
     <div class="settings">
       <button class="srow" id="rowPlayers">
         <span class="ri">☝️</span><span class="rl">Jugadores</span><span class="rv num" id="vPlayers">2</span><span class="chev">›</span>
@@ -350,11 +444,11 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
       </button>
     </div>
 
-    <p class="explainer">Todos tenéis $20. Pujad por los mejores objetos. ¿Quién hace la mejor selección?</p>
-
     <div class="home-spacer"></div>
     <button class="btn-start" id="btnStart">Comienza el juego</button>
     <div class="home-foot" id="homeFoot">2 jugadores · 3 huecos · 6 lotes</div>
+    </div>
+    </div>
   </section>
 
   <section id="screen-auction" class="screen">
@@ -384,8 +478,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
       <h1 id="resTitle">—</h1>
       <p id="resSub"></p>
     </div>
-    <div class="rank-list" id="rankList"></div>
-    <div class="res-collection" id="resCollection"></div>
+    <div class="teams-wrap"><div class="teams" id="teamsList"></div></div>
     <div class="res-actions">
       <button class="btn-start" id="btnAgain">Revancha</button>
       <button class="ghost" id="btnHome">Inicio</button>
@@ -1737,36 +1830,57 @@ function endGame() {
   const tie = ranked.length > 1 && ranked[1].val === win.val;
   $("#resTitle").innerHTML = 'Gana <span>' + esc(win.p.name) + "</span>";
   $("#resSub").textContent = win.val + " puntos · " + win.lots + "/" + S.slots + " huecos · le quedan " + money(win.p.money) +
-    (tie ? " · decidido por el dinero que le queda" : "");
+    (tie ? " · empate decidido por el dinero que le queda" : "");
 
-  $("#rankList").innerHTML = ranked.map((r, i) => `
-    <div class="rank-row${i === 0 ? " first" : ""}" style="animation-delay:${i * 0.06}s">
-      <div class="rr-pos">${i + 1}</div>
-      <div class="rr-main">
-        <div class="rr-title">${esc(r.p.name)}</div>
-        <div class="rr-meta"><span>${r.p.items.map((it) => it.r).join(" + ") || "0"} = ${r.val}</span><span>${r.lots}/${S.slots} huecos</span></div>
-      </div>
-      <div class="rr-score"><div class="s num">${r.val}</div><div class="l">valor</div></div>
-    </div>`).join("");
-
-  const champ = win.p.items.slice().sort((a, b) => b.value - a.value);
-  $("#resCollection").innerHTML = `<div class="label">La colección de ${esc(win.p.name)}</div>
-    <div class="rc-grid">${champ.map((it, i) => {
-      const vals = champ.map((x) => x.r);
-      const best = Math.max.apply(null, vals), worst = Math.min.apply(null, vals);
+  const cols = Math.max(1, Math.min(S.slots, 4));
+  $("#teamsList").innerHTML = ranked.map((r, i) => {
+    const vals = r.p.items.map((x) => x.r);
+    const best = vals.length ? Math.max.apply(null, vals) : 0;
+    const worst = vals.length ? Math.min.apply(null, vals) : 0;
+    const cells = r.p.items.map((it, j) => {
       let tag = "";
-      if (champ.length > 1 && best !== worst) {
-        if (it.r === best && best >= 88) tag = '<div class="rc-tag good">JOYA</div>';
-        else if (it.r === worst && worst < 55) tag = '<div class="rc-tag bad">TRAMPA</div>';
+      if (vals.length > 1 && best !== worst) {
+        if (it.r === best && best >= 88) tag = '<div class="t-tag good">JOYA</div>';
+        else if (it.r === worst && worst < 55) tag = '<div class="t-tag bad">TRAMPA</div>';
       }
-      return `<div class="rc-cell" style="animation:floatUp .4s ease ${(0.05 + i * 0.04).toFixed(2)}s both">${artHTML(it, S.theme, true)}<div class="cn">${esc(it.n)}</div><div class="cv num">${it.r}</div>${tag}</div>`;
-    }).join("") || '<div class="rc-cell"><div class="cn">No se llevó nada</div></div>'}</div>`;
+      return `<div class="t-cell" style="animation-delay:${(0.04 * i + 0.03 * j).toFixed(2)}s">${artHTML(it, S.theme, true)}
+        <div class="cn">${esc(it.n)}</div>
+        <div class="t-rate num${it.r < 55 ? " low" : ""}" data-to="${it.r}">0</div>${tag}</div>`;
+    }).join("");
+    const empties = Math.max(0, S.slots - r.p.items.length);
+    let empty = "";
+    for (let e = 0; e < empties; e++) empty += '<div class="t-cell empty"><div class="cn">—</div></div>';
+    return `<div class="team${i === 0 ? " first" : ""}" style="animation-delay:${(0.07 * i).toFixed(2)}s">
+      <div class="t-head">
+        <div class="t-pos">${i + 1}</div>
+        <div class="t-main">
+          <div class="t-name">${esc(r.p.name)}</div>
+          <div class="t-money">${r.lots}/${S.slots} huecos · le quedan ${money(r.p.money)}</div>
+        </div>
+        ${i === 0 ? '<div class="t-crown">Ganador</div>' : ""}
+        <div class="t-score num" data-to="${r.val}">0</div>
+      </div>
+      <div class="t-grid" style="grid-template-columns:repeat(${cols},1fr)">${cells}${empty}</div>
+    </div>`;
+  }).join("");
 
   showScreen("results");
   Sound.end();
-  burst(window.innerWidth / 2, window.innerHeight * 0.26, 110);
-  setTimeout(() => burst(window.innerWidth * 0.22, window.innerHeight * 0.32, 55), 300);
-  setTimeout(() => burst(window.innerWidth * 0.78, window.innerHeight * 0.32, 55), 560);
+  burst(window.innerWidth / 2, window.innerHeight * 0.24, 110);
+  setTimeout(() => burst(window.innerWidth * 0.2, window.innerHeight * 0.3, 55), 320);
+  setTimeout(() => burst(window.innerWidth * 0.8, window.innerHeight * 0.3, 55), 600);
+
+  /* las valoraciones se despliegan contando */
+  const counters = $$("#teamsList [data-to]");
+  const t0 = performance.now(), dur = 950;
+  const tick = (now) => {
+    const k = Math.min(1, (now - t0) / dur);
+    const e = 1 - Math.pow(1 - k, 3);
+    counters.forEach((el) => { el.textContent = Math.round(Number(el.dataset.to) * e); });
+    if (k < 1) requestAnimationFrame(tick);
+  };
+  counters.forEach((el) => { el.textContent = "0"; });
+  requestAnimationFrame(tick);
 }
 
 /* ---------- init ---------- */
