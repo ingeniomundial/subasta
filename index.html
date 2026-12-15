@@ -2182,19 +2182,25 @@ function netCode() {
 }
 
 /* --- estado serializable --- */
+function slimLot(l) {
+  return { n: l.n, r: l.r, img: l.img || "", e: l.e || "", s: l.s || "", paid: l.paid };
+}
 function packS() {
   const th = S.theme ? { id: S.theme.id, name: S.theme.name, emoji: S.theme.emoji, c1: S.theme.c1, c2: S.theme.c2, fit: S.theme.fit } : null;
-  const c = S.cur;
+  const c = S.cur, entry = S.lots[S.idx] || {};
+  /* ntfy corta los mensajes a 4 KB: va solo lo que hace falta pintar */
   return {
-    theme: th, slots: S.slots, first: !!S.first, ended: !!S.ended, idx: S.idx,
-    players: S.players.map((p) => ({ id: p.id, name: p.name, color: p.color, money: p.money, items: p.items })),
-    lots: S.lots.map((e) => ({ lot: e.lot, type: e.type, retries: e.retries || 0 })),
+    theme: th, slots: S.slots, first: !!S.first, ended: !!S.ended,
+    players: S.players.map((p) => ({ id: p.id, name: p.name, color: p.color, money: p.money, items: p.items.map(slimLot) })),
+    lot: entry.lot ? slimLot(entry.lot) : null, lotType: entry.type || "normal",
     cur: c ? { bid: c.bid, high: c.high, out: Array.from(c.out), turn: c.turn, type: c.type, done: !!c.done, pending: c.pending, opener: c.opener, opened: !!c.opened } : null
   };
 }
 function unpackS(d) {
   S.theme = d.theme; S.slots = d.slots; S.first = d.first; S.ended = d.ended;
-  S.players = d.players; S.lots = d.lots; S.idx = d.idx;
+  S.players = d.players;
+  S.lots = d.lot ? [{ lot: d.lot, type: d.lotType || "normal" }] : [];
+  S.idx = 0;
   S.cur = d.cur ? { bid: d.cur.bid, high: d.cur.high, out: new Set(d.cur.out), turn: d.cur.turn, type: d.cur.type,
     done: d.cur.done, pending: d.cur.pending, opener: d.cur.opener, opened: d.cur.opened } : null;
   if (S.theme) applyAccent(S.theme);
@@ -2204,7 +2210,7 @@ let syncTimer = null;
 function netSync() {
   if (NET.role !== "host") return;
   clearTimeout(syncTimer);
-  syncTimer = setTimeout(() => netPub({ t: "state", s: packS() }), 60);
+  syncTimer = setTimeout(() => { const st = packS(); let body = JSON.stringify(st); if (body.length > 3600) { st.players.forEach((p) => p.items.forEach((it) => { it.img = ""; })); if (st.lot) st.lot.img = ""; body = JSON.stringify(st); } netPub({ t: "state", s: st }); }, 60);
 }
 
 /* --- transporte: sala por topic de ntfy (HTTP puro, sin servidor propio) --- */
