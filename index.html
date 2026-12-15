@@ -2149,13 +2149,6 @@ function init() {
       deckMsg(e && e.message ? e.message : "No se ha podido cargar.", "err");
     } finally { deckEls.go.disabled = false; }
   });
-  $("#rowExtra").addEventListener("click", () => {
-    Sound.init();
-    openSheet("Hueco de más", [
-      { v: 1, e: "➕", label: "Sí: si uno se queda sin dinero, el otro puede llevarse una pieza más" },
-      { v: 0, e: "➖", label: "No: todos acaban con los mismos huecos" }
-    ], selExtra, (v) => { selExtra = Number(v) ? 1 : 0; renderHome(); });
-  });
   const SHEETS = {
     sealed: () => openSheet("Sobres a ciegas", [{ v: 1, e: "✉️", label: "Sí, de vez en cuando un lote va a ciegas" }, { v: 0, e: "🚫", label: "No, todos los lotes a la vista" }], selSealed,
       (v) => { selSealed = Number(v) ? 1 : 0; renderHome(); moreSheet(); }),
