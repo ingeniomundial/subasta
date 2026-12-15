@@ -237,7 +237,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 
 /* ---------- results ---------- */
 #screen-results{gap:10px}
-.res-hero{text-align:center;padding:8px 0 2px}
+.res-hero{text-align:center;padding:8px 0 4px}
 .res-hero .label{display:block;margin-bottom:8px;color:var(--acc)}
 .res-hero h1{margin:0;font-size:clamp(30px,9vw,40px);line-height:1;font-weight:900;letter-spacing:-.035em;text-transform:uppercase}
 .res-hero h1 span{color:var(--acc)}
@@ -311,7 +311,8 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 
 /* ---------- home: columnas ---------- */
 .home-inner{flex:1;min-height:0;display:flex;flex-direction:column}
-.home-left,.home-right{display:flex;flex-direction:column;min-height:0}
+.home-left{display:flex;flex-direction:column;min-height:0}
+.home-right{display:flex;flex-direction:column;min-height:0;flex:1}
 
 /* ---------- equipos en resultados ---------- */
 .teams-wrap{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin:0 -2px;padding:0 2px}
@@ -350,15 +351,18 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 /* ---------- escritorio / pantalla ancha ---------- */
 @media (min-width:900px){
   #screen-home{max-width:none;left:0;right:0;padding:34px 40px 30px}
-  .home-inner{display:grid;grid-template-columns:1fr 1fr;gap:0 56px;align-items:center;max-width:1080px;margin:0 auto;width:100%}
-  .home-left{justify-content:center}
+  .home-inner{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto;gap:0 56px;align-items:center;max-width:1080px;margin:0 auto;width:100%}
+  .home-left{grid-column:1;grid-row:1 / span 3;justify-content:center;align-self:center}
+  #screen-home .settings{grid-column:2;grid-row:1;align-self:end}
+  #screen-home .explainer{grid-column:2;grid-row:2;align-self:start;margin:20px 0 0;text-align:left;max-width:42ch}
+  .home-right{grid-column:2;grid-row:3;align-self:start}
   .home-top{display:none}
   .home-gap{height:22px}
   .logo{text-align:left;padding:0}
   .logo-num{font-size:clamp(96px,11vw,150px)}
   .logo-word{font-size:clamp(30px,3.4vw,44px);margin-top:16px}
-  .explainer{margin:26px 0 0;text-align:left;font-size:16px;max-width:40ch}
-  .home-right{justify-content:center}
+  .explainer{font-size:16px}
+  .home-right{justify-content:flex-start}
   .srow{padding:20px 22px}
   .srow .rl{font-size:18px}
   .srow .rv{font-size:17px}
@@ -426,9 +430,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
       <span class="logo-word"><span class="bars"><i></i><i></i><i></i></span>SUBASTA</span>
     </div>
     <div class="home-gap"></div>
-    <p class="explainer">Todos tenéis $20. Pujad por los mejores objetos. ¿Quién hace la mejor selección?</p>
     </div>
-    <div class="home-right">
     <div class="settings">
       <button class="srow" id="rowPlayers">
         <span class="ri">☝️</span><span class="rl">Jugadores</span><span class="rv num" id="vPlayers">2</span><span class="chev">›</span>
@@ -444,6 +446,8 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
       </button>
     </div>
 
+    <p class="explainer">Todos tenéis $20. Pujad por los mejores objetos. ¿Quién hace la mejor selección?</p>
+    <div class="home-right">
     <div class="home-spacer"></div>
     <button class="btn-start" id="btnStart">Comienza el juego</button>
     <div class="home-foot" id="homeFoot">2 jugadores · 3 huecos · 6 lotes</div>
