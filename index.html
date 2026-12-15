@@ -1429,6 +1429,29 @@ const THEMES = [  {
 ];
 </script>
 <script>
+/* ---------- fotos que faltaban (verificadas una a una) ---------- */
+(function fillPhotos() {
+  const FIX = [
+  ["Atila", "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Eugene_Ferdinand_Victor_Delacroix_Attila_fragment.jpg/500px-Eugene_Ferdinand_Victor_Delacroix_Attila_fragment.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail"],
+  ["Bacalao al pil-pil", "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Bacalao_al_Pil_Pil_%28Vizcaya%29.jpg/500px-Bacalao_al_Pil_Pil_%28Vizcaya%29.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail"],
+  ["Hamburguesa", "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/NCI_Visuals_Food_Hamburger.jpg/500px-NCI_Visuals_Food_Hamburger.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail"],
+  ["Hypatia", "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Sanzio_01_Hypatia.jpg/500px-Sanzio_01_Hypatia.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail"],
+  ["Koke", "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Koke_2019.jpg/500px-Koke_2019.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail"],
+  ["Nani", "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/New_Zealand-Portugal_Nani.jpg/500px-New_Zealand-Portugal_Nani.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail"],
+  ["Perezoso", "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Bradypus.jpg/500px-Bradypus.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail"],
+  ["Pizza margarita", "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Margherita_Originale.JPG/500px-Margherita_Originale.JPG?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail"],
+  ["Portillo", "https://upload.wikimedia.org/wikipedia/commons/6/67/Francisco_Portillo_2019.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"],
+  ];
+  const norm = (s) => String(s || "").toLowerCase().trim();
+  THEMES.forEach((t) => {
+    t.lots.forEach((l) => {
+      const hit = FIX.find((f) => norm(f[0]) === norm(l.n));
+      if (!l.img && hit) l.img = hit[1];
+    });
+  });
+})();
+</script>
+<script>
 
 /* ---------- collectible-figurine art (pure SVG, offline) ---------- */
 function entitySVG(lot, theme, mini) {
