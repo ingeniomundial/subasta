@@ -1496,6 +1496,136 @@ const THEMES = [  {
 })();
 </script>
 <script>
+/* ---------- tema Fiesta + más objetos en los temas que ya había ---------- */
+(function moreContent() {
+  const COMIDA = [
+      { n: "Foie gras", e: "🍽️", r: 84, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Pate_de_foie_gras_with_Sauternes_and_bread.jpg/500px-Pate_de_foie_gras_with_Sauternes_and_bread.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Ostras", e: "🦪", r: 82, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Crassostrea_gigas_p1040848.jpg/500px-Crassostrea_gigas_p1040848.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Dim sum", e: "🥟", r: 80, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Dimsum_breakfast_in_Hong_Kong.jpg/500px-Dimsum_breakfast_in_Hong_Kong.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Tarta Sacher", e: "🍰", r: 79, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Original_sacher_torte.jpg/500px-Original_sacher_torte.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Musaca", e: "🍲", r: 78, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/MussakasMeMelitsanesKePatates01.JPG/500px-MussakasMeMelitsanesKePatates01.JPG?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Crema catalana", e: "🍮", r: 74, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Food_in_Catalonia_06.jpg/500px-Food_in_Catalonia_06.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Profiteroles", e: "🧁", r: 68, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Profiterole.jpg/500px-Profiterole.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Salmorejo", e: "🥣", r: 66, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Salmorejo_cordobes.jpg/500px-Salmorejo_cordobes.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Bocadillo de calamares", e: "🥪", r: 58, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Ca%C3%B1a_y_Bocadillo_0628.jpg/500px-Ca%C3%B1a_y_Bocadillo_0628.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Ensaladilla rusa", e: "🥗", r: 50, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/%D0%A1%D0%B0%D0%BB%D0%B0%D1%82_%D0%9E%D0%BB%D0%B8%D0%B2%D1%8C%D0%B5_03.jpg/500px-%D0%A1%D0%B0%D0%BB%D0%B0%D1%82_%D0%9E%D0%BB%D0%B8%D0%B2%D1%8C%D0%B5_03.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Sopa de ajo", e: "🥣", r: 45, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Sopa_de_Ajo_2.jpg/500px-Sopa_de_Ajo_2.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Migas", e: "🍳", r: 38, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Migas.PNG/500px-Migas.PNG?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+  ];
+  const COCHES = [
+      { n: "Ford Model T", e: "🚗", r: 95, img: "https://upload.wikimedia.org/wikipedia/commons/1/15/Late_model_Ford_Model_T.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled" },
+      { n: "Aston Martin Valkyrie", e: "🏎️", r: 92, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/2024_Aston_Martin_Valkyrie_Anemos_SP24.jpg/500px-2024_Aston_Martin_Valkyrie_Anemos_SP24.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Lamborghini Aventador", e: "🏎️", r: 90, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Lamborghini_Aventador_LP750-4_SV_IMG_9103_%28cropped%29.jpg/500px-Lamborghini_Aventador_LP750-4_SV_IMG_9103_%28cropped%29.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Volkswagen Escarabajo", e: "🚙", r: 88, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/VW_1302_%282013-09-15_2307_Spu%29.JPG/500px-VW_1302_%282013-09-15_2307_Spu%29.JPG?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Nissan GT-R", e: "🏎️", r: 85, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/2025_Nissan_GT-R_Premium_edition.jpg/500px-2025_Nissan_GT-R_Premium_edition.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Citroën DS", e: "🚗", r: 84, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Bornholm_Rundt_2012_%282012-07-08%29%2C_by_Klugschnacker_modified.jpg/500px-Bornholm_Rundt_2012_%282012-07-08%29%2C_by_Klugschnacker_modified.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Mercedes Clase G", e: "🚙", r: 82, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Mercedes-Benz_W465_DSC_8927.jpg/500px-Mercedes-Benz_W465_DSC_8927.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Jaguar XJ220", e: "🏎️", r: 80, img: "https://upload.wikimedia.org/wikipedia/commons/f/fb/JagXJ220.JPG?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled" },
+      { n: "Mazda MX-5", e: "🚗", r: 76, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Mazda_Roadster_%28MX-5%29_by_Negawa_Bridge_%28cropped%29.jpg/500px-Mazda_Roadster_%28MX-5%29_by_Negawa_Bridge_%28cropped%29.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Peugeot 205", e: "🚗", r: 74, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Peugeot_205_front_20080121.jpg/500px-Peugeot_205_front_20080121.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Alpine A110", e: "🏎️", r: 72, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Alpine_A110.jpg/500px-Alpine_A110.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Honda Civic Type R", e: "🚗", r: 70, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Honda_Civic_Type_R_%28FL5%29_Washington_DC_Metro_Area%2C_USA.jpg/500px-Honda_Civic_Type_R_%28FL5%29_Washington_DC_Metro_Area%2C_USA.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "SEAT Ibiza", e: "🚗", r: 60, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Seat_Ibiza_premi%C3%A8re_g%C3%A9n%C3%A9ration_-_Mondial_de_l%27Automobile_de_Paris_2014_-_004.jpg/500px-Seat_Ibiza_premi%C3%A8re_g%C3%A9n%C3%A9ration_-_Mondial_de_l%27Automobile_de_Paris_2014_-_004.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Toyota Prius", e: "🚗", r: 55, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/2019_Toyota_Prius_AWD-e_in_Super_White%2C_Front_Left%2C_08-21-2022.jpg/500px-2019_Toyota_Prius_AWD-e_in_Super_White%2C_Front_Left%2C_08-21-2022.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Fiat Punto", e: "🚗", r: 45, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Geneva_MotorShow_2013_-_Fiat_Punto.jpg/500px-Geneva_MotorShow_2013_-_Fiat_Punto.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Dacia Logan", e: "🚗", r: 40, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Dacia_Logan_2023_Front_3.jpg/500px-Dacia_Logan_2023_Front_3.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+  ];
+  const HISTORIA = [
+      { n: "Aníbal", e: "🏛️", r: 88, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Hannibal_Barca_bust_from_Capua_photo.jpg/500px-Hannibal_Barca_bust_from_Capua_photo.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Espartaco", e: "⚔️", r: 86, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/%CE%A3%CF%80%CE%AC%CF%81%CF%84%CE%B1%CE%BA%CE%BF%CF%82_Spartacus%2CEspartaco_marble_statue_in_Louvre_%22%CE%9C%CE%B1%CE%B9%CE%B4%CE%BF%CE%B9_clan_-Meadow%22_slave_macedon-greek.jpg/500px-%CE%A3%CF%80%CE%AC%CF%81%CF%84%CE%B1%CE%BA%CE%BF%CF%82_Spartacus%2CEspartaco_marble_statue_in_Louvre_%22%CE%9C%CE%B1%CE%B9%CE%B4%CE%BF%CE%B9_clan_-Meadow%22_slave_macedon-greek.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Ciro el Grande", e: "👑", r: 83, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Cyrus_II_%28The_Great%29_%28cropped%29.jpg/500px-Cyrus_II_%28The_Great%29_%28cropped%29.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Boudica", e: "🛡️", r: 82, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Queen_Boudica_by_John_Opie.jpg/500px-Queen_Boudica_by_John_Opie.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Nefertiti", e: "👑", r: 81, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Nofretete_Neues_Museum.jpg/500px-Nofretete_Neues_Museum.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Leónidas", e: "⚔️", r: 80, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Statue_of_a_hoplite%2C_known_as_%E2%80%9CLeonidas.%E2%80%9D_5th_cent._B.C.jpg/500px-Statue_of_a_hoplite%2C_known_as_%E2%80%9CLeonidas.%E2%80%9D_5th_cent._B.C.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Roald Amundsen", e: "🧭", r: 79, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Amundsen_in_fur_skins.jpg/500px-Amundsen_in_fur_skins.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Moctezuma II", e: "👑", r: 78, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Moctezuma_II.jpg/500px-Moctezuma_II.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Carlos Martel", e: "⚔️", r: 76, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Charles_Martel_01.jpg/500px-Charles_Martel_01.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Ricardo Corazón de León", e: "⚔️", r: 75, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Richard_L%C3%B6wenhez%2C_Salbung_zum_K%C3%B6nig.jpg/500px-Richard_L%C3%B6wenhez%2C_Salbung_zum_K%C3%B6nig.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Justiniano", e: "🏛️", r: 74, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Mosaic_of_Justinianus_I_-_Basilica_San_Vitale_%28Ravenna%29.jpg/500px-Mosaic_of_Justinianus_I_-_Basilica_San_Vitale_%28Ravenna%29.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Hernán Cortés", e: "🧭", r: 72, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Retrato_de_Hern%C3%A1n_Cort%C3%A9s.jpg/500px-Retrato_de_Hern%C3%A1n_Cort%C3%A9s.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Francisco Pizarro", e: "🧭", r: 70, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Portrait_of_Francisco_Pizarro.jpg/500px-Portrait_of_Francisco_Pizarro.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Iván el Terrible", e: "👑", r: 68, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Ivan_IV_by_anonim_%2818th_c.%2C_GIM%29.jpg/500px-Ivan_IV_by_anonim_%2818th_c.%2C_GIM%29.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Robespierre", e: "📜", r: 60, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Robespierre.jpg/500px-Robespierre.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+  ];
+  const ESPACIO = [
+      { n: "Módulo lunar Apolo", e: "🌙", r: 91, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Apollo_14_Lunar_Module_%28LM%29_on_the_moon.jpg/500px-Apollo_14_Lunar_Module_%28LM%29_on_the_moon.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Transbordador espacial", e: "🚀", r: 86, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Space_Shuttle_Columbia_launching.jpg/500px-Space_Shuttle_Columbia_launching.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Sonda Huygens", e: "🛰️", r: 84, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Huygens_probe_model.jpg/500px-Huygens_probe_model.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Ariane 5", e: "🚀", r: 82, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Ariane_5_%28mock-up%29.jpg/500px-Ariane_5_%28mock-up%29.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "OSIRIS-REx", e: "🛰️", r: 81, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/OSIRIS-REx_spacecraft_model.png/500px-OSIRIS-REx_spacecraft_model.png?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Soyuz", e: "🚀", r: 80, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Soyuz_19_%28Apollo_Soyuz_Test_Project%29_spacecraft.jpg/500px-Soyuz_19_%28Apollo_Soyuz_Test_Project%29_spacecraft.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Telescopio Chandra", e: "🔭", r: 80, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Chandra_X-ray_Observatory.jpg/500px-Chandra_X-ray_Observatory.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Hayabusa 2", e: "🛰️", r: 79, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/%E3%81%AF%E3%82%84%E3%81%B6%E3%81%952.jpg/500px-%E3%81%AF%E3%82%84%E3%81%B6%E3%81%952.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Mangalyaan", e: "🛰️", r: 78, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Mars_Orbiter_Mission_-_India_-_ArtistsConcept.jpg/500px-Mars_Orbiter_Mission_-_India_-_ArtistsConcept.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Luna 3", e: "🌙", r: 70, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Luna-3_%28Memorial_Museum_of_Astronautics%29.JPG/500px-Luna-3_%28Memorial_Museum_of_Astronautics%29.JPG?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+  ];
+  const MUSICA = [
+      { n: "Freddie Mercury", e: "🎤", r: 96, img: "https://upload.wikimedia.org/wikipedia/commons/9/96/Freddie_Mercury_%281977_Press_Kit_Photo%29.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled" },
+      { n: "Jimi Hendrix", e: "🎸", r: 95, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Jimi_Hendrix_%281967%29_%28cropped%29.jpg/500px-Jimi_Hendrix_%281967%29_%28cropped%29.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Whitney Houston", e: "🎤", r: 93, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Whitney_Houston_%28cropped3%29.JPEG/500px-Whitney_Houston_%28cropped3%29.JPEG?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Elton John", e: "🎹", r: 92, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/EltonDocBFILFF101024_%284_of_17%29_%28cropped%29.jpg/500px-EltonDocBFILFF101024_%284_of_17%29_%28cropped%29.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Bruce Springsteen", e: "🎸", r: 91, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Bruce_Springsteen_Springsteen-79_%28cropped%29.jpg/500px-Bruce_Springsteen_Springsteen-79_%28cropped%29.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Taylor Swift", e: "🎤", r: 90, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Taylor_Swift_at_the_2023_MTV_Video_Music_Awards_4.png/500px-Taylor_Swift_at_the_2023_MTV_Video_Music_Awards_4.png?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Tina Turner", e: "🎤", r: 90, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Tina_Turner_Breaks_All_the_Rules.png/500px-Tina_Turner_Breaks_All_the_Rules.png?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Kurt Cobain", e: "🎸", r: 89, img: "https://upload.wikimedia.org/wikipedia/commons/3/37/Nirvana_around_1992_%28cropped%29.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled" },
+      { n: "Kendrick Lamar", e: "🎤", r: 88, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Pulitzer2018-portraits-kendrick-lamar.jpg/500px-Pulitzer2018-portraits-kendrick-lamar.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Nina Simone", e: "🎹", r: 87, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Nina_Simone_1965_-_restoration1.jpg/500px-Nina_Simone_1965_-_restoration1.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "The Weeknd", e: "🎤", r: 84, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/The_Weeknd_Cannes_2023.png/500px-The_Weeknd_Cannes_2023.png?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Rihanna", e: "🎤", r: 83, img: "https://upload.wikimedia.org/wikipedia/commons/1/16/Rihanna_visits_U.S._Embassy_in_Barbados_2024_%28cropped%29.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled" },
+      { n: "Ariana Grande", e: "🎤", r: 82, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/ArianaGrande-byPhilipRomano.jpg/500px-ArianaGrande-byPhilipRomano.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Julio Iglesias", e: "🎤", r: 78, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Julio_Iglesias09.jpg/500px-Julio_Iglesias09.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Karol G", e: "🎤", r: 74, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/2023-11-16_Gala_de_los_Latin_Grammy%2C_15_%28cropped_2%29.jpg/500px-2023-11-16_Gala_de_los_Latin_Grammy%2C_15_%28cropped_2%29.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Aitana", e: "🎤", r: 60, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Aitana_Oca%C3%B1a_2024.jpg/500px-Aitana_Oca%C3%B1a_2024.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+  ];
+  const FIESTA = [
+      { n: "Bola de discoteca", e: "🪩", r: 88, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Mirrored_Disco_Ball_with_Light_and_Motor.jpg/500px-Mirrored_Disco_Ball_with_Light_and_Motor.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Fuegos artificiales", e: "🎆", r: 92, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/New_Year%27s_Eve_on_Sydney_Harbour.jpg/500px-New_Year%27s_Eve_on_Sydney_Harbour.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Disc-jockey", e: "🎧", r: 90, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/TomorrowLand_%2813914921464%29.jpg/500px-TomorrowLand_%2813914921464%29.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Discoteca", e: "🪩", r: 87, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Wikipedia_space_ibiza%2803%29.jpg/500px-Wikipedia_space_ibiza%2803%29.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Champán", e: "🍾", r: 85, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Glass_of_champagne.jpg/500px-Glass_of_champagne.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Concierto", e: "🎶", r: 84, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/ACL2009SBH.jpg/500px-ACL2009SBH.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Piscina", e: "🏊", r: 80, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Backyardpool.jpg/500px-Backyardpool.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Limusina", e: "🚗", r: 79, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/98-02_Lincoln_Town_Car_limousine.jpg/500px-98-02_Lincoln_Town_Car_limousine.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Tarta de cumpleaños", e: "🎂", r: 78, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Delicious_Birthday_Cake_%2814346969741%29.jpg/500px-Delicious_Birthday_Cake_%2814346969741%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Karaoke", e: "🎤", r: 76, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/%E5%8D%A1%E6%8B%89OK.jpg/500px-%E5%8D%A1%E6%8B%89OK.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Disco de vinilo", e: "💿", r: 76, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Disco_de_Vinilo.jpg/500px-Disco_de_Vinilo.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Piñata", e: "🪅", r: 74, img: "https://commons.wikimedia.org/wiki/Special:FilePath/Traditional_Mexican_Pi%C3%B1atas_02.jpg?width=500" },
+      { n: "Cóctel", e: "🍹", r: 74, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/15-09-26-RalfR-WLC-0084.jpg/500px-15-09-26-RalfR-WLC-0084.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Futbolín", e: "⚽", r: 73, img: "https://commons.wikimedia.org/wiki/Special:FilePath/Futbol%C3%ADn_C%C3%B3rdoba.jpg?width=500" },
+      { n: "Fotomatón", e: "📸", r: 72, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Photobooth_in_Bicester_2001.JPG/500px-Photobooth_in_Bicester_2001.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Fuente de chocolate", e: "🍫", r: 71, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Small_Chocolate_Fountain.JPG/500px-Small_Chocolate_Fountain.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Mesa de mezclas", e: "🎚️", r: 69, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/DJ_Mixer.JPG/500px-DJ_Mixer.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Tequila", e: "🥃", r: 68, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/15-09-26-RalfR-WLC-0244.jpg/500px-15-09-26-RalfR-WLC-0244.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Máquina de humo", e: "💨", r: 66, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Neblmaschine.jpg/500px-Neblmaschine.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Altavoz", e: "🔊", r: 65, img: "https://upload.wikimedia.org/wikipedia/commons/2/21/Bass_reflex_loudspeakers_by_Focal-JMLab.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled" },
+      { n: "Confeti", e: "🎊", r: 62, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Herzkonfetti.jpg/500px-Herzkonfetti.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Coctelera", e: "🍸", r: 61, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Cocktail_shaker_set.JPG/500px-Cocktail_shaker_set.JPG?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Globos", e: "🎈", r: 60, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Congrats_bqt.jpg/500px-Congrats_bqt.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Nachos", e: "🧀", r: 58, img: "https://commons.wikimedia.org/wiki/Special:FilePath/NACHOS_ARTESANALES_CARNE_MECHADA.jpg?width=500" },
+      { n: "Regalo", e: "🎁", r: 57, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Prezenty_EXP_096_%28ubt%29.JPG/500px-Prezenty_EXP_096_%28ubt%29.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Cerveza", e: "🍺", r: 56, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Cerveza_artesanal.jpg/500px-Cerveza_artesanal.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Dardos", e: "🎯", r: 55, img: "https://commons.wikimedia.org/wiki/Special:FilePath/Harrows_Bristle_Board_Bullseye.JPG?width=500" },
+      { n: "Palomitas", e: "🍿", r: 53, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Popcorn_9.jpg/500px-Popcorn_9.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Copa de vino", e: "🍷", r: 52, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Twisted_stem_glass.JPG/500px-Twisted_stem_glass.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Golosinas", e: "🍬", r: 48, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Candy_in_Damascus.jpg/500px-Candy_in_Damascus.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Silla plegable", e: "🪑", r: 30, img: "https://upload.wikimedia.org/wikipedia/commons/6/6a/Folding_Chair_Lifetime.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled" },
+      { n: "Cubito de hielo", e: "🧊", r: 25, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Ice_cubes_openphoto.jpg/500px-Ice_cubes_openphoto.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+  ];
+  const ADD = { comida: COMIDA, coches: COCHES, historia: HISTORIA, espacio: ESPACIO, musica: MUSICA };
+  Object.keys(ADD).forEach((id) => {
+    const t = THEMES.find((x) => x.id === id);
+    if (t) t.lots.push(...ADD[id]);
+  });
+  if (!THEMES.some((t) => t.id === "fiesta")) {
+    THEMES.push({
+      id: "fiesta", name: "Fiesta", emoji: "🎉", unit: "cosas de fiesta",
+      c1: "#ffa8e8", c2: "#c0268f", c3: "#1e0618", glow: "255,120,220",
+      lots: FIESTA
+    });
+  }
+})();
+</script>
+<script>
 
 /* ---------- collectible-figurine art (pure SVG, offline) ---------- */
 function entitySVG(lot, theme, mini) {
@@ -2369,6 +2499,13 @@ init();
 .lb-go{margin-top:2px}
 .lb-go small{display:block;font-size:11px;font-weight:600;color:rgba(255,255,255,.55);margin-top:3px;letter-spacing:0}
 .lb-input.num{font-size:26px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}
+.lb-wait{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0 2px}
+.lb-wait-dot{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#7ee787,#2f9e52);animation:lbPulse 1.8s ease-out infinite}
+@keyframes lbPulse{0%{box-shadow:0 0 0 0 rgba(126,231,135,.55)}70%{box-shadow:0 0 0 16px rgba(126,231,135,0)}100%{box-shadow:0 0 0 0 rgba(126,231,135,0)}}
+.lb-wait-t{font-size:19px;font-weight:900;line-height:1.2;text-align:center}
+.lb-wait-s{font-size:12.5px;font-weight:600;color:rgba(255,255,255,.62);text-align:center;line-height:1.45}
+.lb-code2{font-size:12px;font-weight:700;color:rgba(255,255,255,.5);text-align:center;letter-spacing:.06em}
+.lb-code2 b{font-size:17px;color:#fff;letter-spacing:.16em}
 </style>
 <script>
 /* ---------- online: cada uno en su móvil (WebRTC, sala por código) ---------- */
@@ -2435,10 +2572,20 @@ function netListen() {
 }
 function netOnMsg(m) {
   if (NET.role === "host") {
-    if (m.t === "join") {
-      if (!NET.guests.some((g) => g.sid === m.sid)) NET.guests.push({ sid: m.sid, name: String(m.name || "Jugador").slice(0, 12) });
+    if (m.t === "hi") { const g0 = NET.guests.find((x) => x.sid === m.sid); if (g0) g0.seen = Date.now(); return; }
+    if (m.t === "leave") {
+      NET.guests = NET.guests.filter((g) => g.sid !== m.sid);
       NET.guests.forEach((g, i) => { g.id = i + 1; });
-      netPub({ t: "welcome", id: NET.guests.find((g) => g.sid === m.sid).id, to: m.sid });
+      if (S.started) { onlineCut("Se ha ido un jugador: la partida online se corta."); return; }
+      lobbyRefresh();
+      return;
+    }
+    if (m.t === "join") {
+      if (!NET.guests.some((g) => g.sid === m.sid)) NET.guests.push({ sid: m.sid, name: String(m.name || "Jugador").slice(0, 12), seen: Date.now() });
+      else NET.guests.forEach((g) => { if (g.sid === m.sid) g.seen = Date.now(); });
+      NET.guests.forEach((g, i) => { g.id = i + 1; });
+      const hn = (($("#lbNameIn") || {}).value || "").trim() || "el que creó la sala";
+      netPub({ t: "welcome", id: NET.guests.find((g) => g.sid === m.sid).id, to: m.sid, host: hn, code: NET.code });
       lobbyRefresh();
       if (S.started) netSync();
       return;
@@ -2454,23 +2601,68 @@ function netOnMsg(m) {
   }
   if (NET.role === "guest") {
     if (m.t === "welcome" && (!m.to || m.to === NET.self)) {
-      NET.myId = m.id; closeLobby(); toast("Dentro · eres el jugador " + (m.id + 1), 1600);
+      NET.myId = m.id;
+      NET.hostName = m.host || "el que creó la sala";
+      if (m.code) NET.code = m.code;
+      netWaitScreen();
       return;
     }
-    if (m.t === "state") { unpackS(m.s); netRender(); }
+    if (m.t === "leave") {
+      lobbyEl(`
+        <div class="lb-kicker">Sala cerrada</div>
+        <div class="lb-wait">
+          <div class="lb-wait-t">La sala se ha cerrado</div>
+          <div class="lb-wait-s">El que creó la partida ha salido. Puedes volver al inicio y jugar una partida normal.</div>
+        </div>
+        <button class="btn-start" id="lbExit">Volver al inicio</button>`);
+      const bx = $("#lbExit");
+      if (bx) bx.addEventListener("click", () => { netClose(); closeLobby(); showScreen("home"); try { renderHome(); } catch (e) {} });
+      return;
+    }
+    if (m.t === "state") { closeLobby(); unpackS(m.s); netRender(); }
   }
 }
 
+function lockBtns(on) {
+  ["#btnBid", "#btnPlus", "#btnPass"].forEach((sel) => { const b = $(sel); if (b) b.disabled = !!on; });
+}
+function turnName() { return S.players[S.cur.turn] ? S.players[S.cur.turn].name : ""; }
+
+/* en online nadie mueve el turno de otro: ni el invitado ni el que creó la sala */
 function guestTag() {
   let tag = $("#turnTag");
   if (!tag) { tag = document.createElement("div"); tag.id = "turnTag"; tag.className = "turn-tag"; $("#screen-auction").appendChild(tag); }
-  if (NET.role !== "guest" || !S.cur) { tag.style.display = "none"; return; }
-  tag.style.display = "block";
-  const mine = S.players[S.cur.turn] && S.players[S.cur.turn].id === NET.myId;
-  if (S.cur.done) { tag.textContent = "Cerrando el lote…"; $("#btnBid").disabled = $("#btnPlus").disabled = $("#btnPass").disabled = true; return; }
-  if (mine) { tag.textContent = "Tu turno"; return; }
-  tag.textContent = "Turno de " + (S.players[S.cur.turn] ? S.players[S.cur.turn].name : "");
-  $("#btnBid").disabled = true; $("#btnPlus").disabled = true; $("#btnPass").disabled = true;
+  if (!NET.role || !S.cur) { tag.style.display = "none"; return; }
+  if (NET.role === "guest") {
+    tag.style.display = "block";
+    const mine = S.players[S.cur.turn] && S.players[S.cur.turn].id === NET.myId;
+    if (S.cur.done) { tag.textContent = "Cerrando el lote…"; lockBtns(true); return; }
+    if (mine) { tag.textContent = "Tu turno"; return; }
+    tag.textContent = "Turno de " + turnName() + " · espera";
+    lockBtns(true);
+    return;
+  }
+  if (NET.role === "host" && NET.guests.length) {
+    tag.style.display = "block";
+    if (S.cur.done) { tag.textContent = "Cerrando el lote…"; lockBtns(true); return; }
+    if (S.cur.turn === 0) { tag.textContent = "Tu turno"; return; }
+    tag.textContent = "Turno de " + turnName() + " · puja desde su móvil";
+    lockBtns(true);
+    return;
+  }
+  tag.style.display = "none";
+}
+
+function netWaitScreen() {
+  lobbyEl(`
+    <div class="lb-kicker">Estás dentro</div>
+    <div class="lb-wait">
+      <div class="lb-wait-dot"></div>
+      <div class="lb-wait-t">Esperando a que ${esc(NET.hostName)} empiece la partida…</div>
+      <div class="lb-wait-s">No tienes que tocar nada. Cuando empiece verás aquí el objeto y tu dinero, y solo podrás pujar cuando sea tu turno.</div>
+    </div>
+    <div class="lb-code2">Sala <b>${esc(NET.code || "")}</b></div>
+    <button class="ghost" id="lbCancel">Salir de la sala</button>`);
 }
 
 function netRender() {
@@ -2502,15 +2694,20 @@ afterAction = function () { _afterAction(); netSync(); };
 endLot = function () { _endLot(); netSync(); };
 nextLot = function () { _nextLot(); netSync(); };
 endGame = function () { S.ended = true; _endGame(); netSync(); };
+function hostBlocked() {
+  return NET.role === "host" && NET.guests.length > 0 && S.cur && !S.cur.done && S.cur.turn !== 0;
+}
 doBid = function (v) {
   if (NET.role === "guest") { netSend({ t: "act", a: "bid", v: v }); return; }
+  if (hostBlocked()) { toast("Es el turno de " + turnName() + ": puja desde su móvil", 1600); guestTag(); return; }
   _doBid(v);
 };
 doPass = function () {
   if (NET.role === "guest") { netSend({ t: "act", a: "pass" }); return; }
+  if (hostBlocked()) { toast("Es el turno de " + turnName() + ": pasa desde su móvil", 1600); guestTag(); return; }
   _doPass();
 };
-renderActions = function () { _renderActions(); if (NET.role === "guest") guestTag(); };
+renderActions = function () { _renderActions(); guestTag(); };
 
 function netSend(msg) { netPub(msg); }
 
@@ -2536,7 +2733,7 @@ function hostLobby() {
     <button class="btn-start lb-go" id="lbGo">Empezar<small id="lbGoSub">falta al menos otro jugador</small></button>
     <button class="ghost" id="lbCancel">Cancelar</button>
     <div class="lb-msg" id="lbMsg"></div>`);
-  $("#lbCancel").addEventListener("click", () => { netClose(); closeLobby(); });
+  $("#lbCancel").addEventListener("click", () => { netLeave(); });
   $("#lbCodeBtn").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(NET.code); toast("Código copiado", 1200); }
     catch (e) { toast("Código: " + NET.code, 1800); }
@@ -2578,7 +2775,7 @@ function guestLobby() {
     <button class="btn-start" id="lbJoin">Entrar</button>
     <button class="ghost" id="lbCancel">Cancelar</button>
     <div class="lb-msg" id="lbMsg"></div>`);
-  $("#lbCancel").addEventListener("click", () => { netClose(); closeLobby(); });
+  $("#lbCancel").addEventListener("click", () => { netLeave(); });
   const go = () => {
     const code = ($("#lbCodeIn").value || "").trim().toUpperCase();
     const name = ($("#lbNameIn").value || "").trim() || "Jugador";
@@ -2593,9 +2790,35 @@ function guestLobby() {
   $("#lbCodeIn").addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
   setTimeout(() => { const c = $("#lbCodeIn"); if (c) c.focus(); }, 150);
 }
+let hbTimer = null;
 function netBoot(role) {
-  if (role === "host") { netListen(); return; }
   netListen();
+  if (hbTimer) clearInterval(hbTimer);
+  hbTimer = setInterval(() => {
+    if (NET.role === "guest" && NET.code) { netPub({ t: "hi" }); return; }
+    if (NET.role !== "host") return;
+    const now = Date.now();
+    const stale = NET.guests.filter((g) => g.seen && now - g.seen > 45000);
+    if (!stale.length) return;
+    NET.guests = NET.guests.filter((g) => stale.indexOf(g) < 0);
+    NET.guests.forEach((g, i) => { g.id = i + 1; });
+    if (S.started) onlineCut("Se ha ido un jugador: la partida online se corta.");
+    else lobbyRefresh();
+  }, 9000);
+}
+
+function netLeave() {
+  if (NET.code && NET.role) netPub({ t: "leave", role: NET.role });
+  netClose();
+  closeLobby();
+  const tag = $("#turnTag"); if (tag) tag.remove();
+  S.started = false; S.ended = false;
+  showScreen("home");
+  try { renderHome(); } catch (e) {}
+}
+function onlineCut(msg) {
+  toast(msg, 2600);
+  netLeave();
 }
 
 function netClose() {
@@ -2609,8 +2832,7 @@ document.addEventListener("click", (e) => {
   const t = e.target && e.target.closest ? e.target.closest("#lbCancel") : null;
   if (!t) return;
   e.preventDefault();
-  netClose();
-  closeLobby();
+  netLeave();
 });
 
 /* --- entrada desde el inicio --- */
