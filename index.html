@@ -3797,6 +3797,118 @@ const THEMES = [  {
 })();
 </script>
 <script>
+/* ---------- regla: cuando queda uno solo, el lote se cierra ---------- */
+(function cierreAutomatico() {
+  const _after = afterAction;
+  function quienPuede() {
+    const c = S.cur;
+    return S.players.filter((p) => !c.out.has(p.id) && !full(p) && p.money > c.bid);
+  }
+  afterAction = function () {
+    const c = S.cur;
+    if (c) c.actions = (c.actions || 0) + 1;
+    _after();
+    const cur = S.cur;
+    if (!cur || cur.done) return;
+    const puede = quienPuede();
+    /* un tope duro por si algo se atasca: 40 movimientos y se cierra */
+    if ((cur.actions || 0) > 40) { endLot(); return; }
+    if (puede.length > 1) return;
+    if (puede.length === 1) {
+      if (cur.high !== null) { endLot(); return; }          // ya hay puja: gana el que queda
+      const solo = puede[0];
+      cur.turn = solo.id;                                    // sin puja: abre él, no puede pasar
+      cur.forceOpen = true;
+      renderColumns(); renderActions();
+      return;
+    }
+    endLot();                                                // nadie puede pujar
+  };
+  const _renderActions = renderActions;
+  renderActions = function () {
+    _renderActions();
+    const c = S.cur;
+    if (c && c.forceOpen && !c.done) {
+      const b = $("#btnPass");
+      if (b) b.disabled = true;
+      const lbl = $("#lotLabel");
+      if (lbl && c.bid === 0) lbl.textContent = "Solo quedas tú · abre en $1";
+    }
+  };
+  const _startLot = startLot;
+  startLot = function () { _startLot(); if (S.cur) S.cur.actions = 0; };
+})();
+</script>
+<script>
+(function moreLots11(){
+  const ADD = {
+    videojuegos: [
+      { n: "Ico", e: "🎮", r: 83, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Ico-logo.jpg/500px-Ico-logo.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Little Nightmares", e: "🎮", r: 83, img: "https://upload.wikimedia.org/wikipedia/commons/f/f6/Little_Nightmare_Logo_%28JP%29.png?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled" },
+      { n: "The Wolf Among Us", e: "🎮", r: 87, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/The_Wolf_Among_Us_%282013%29_logo_official_%28SGDB_9726%29.png/500px-The_Wolf_Among_Us_%282013%29_logo_official_%28SGDB_9726%29.png?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Kentucky Route Zero", e: "🎮", r: 88, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Kentucky_Route_Zero_Title.png/500px-Kentucky_Route_Zero_Title.png?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Baldur's Gate II", e: "🎮", r: 81, img: "https://upload.wikimedia.org/wikipedia/commons/3/32/Bg2-logo.gif?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled" },
+      { n: "Vampire: The Masquerade – Bloodlines", e: "🎮", r: 84, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Vampiresbloodlines-logo.png/500px-Vampiresbloodlines-logo.png?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Team Fortress 2", e: "🎮", r: 82, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Team_Fortress_2_style_logo.svg/500px-Team_Fortress_2_style_logo.svg.png?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Garry's Mod", e: "🎮", r: 82, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Garry%27s_Mod_logo.svg/500px-Garry%27s_Mod_logo.svg.png?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Heroes of the Storm", e: "🎮", r: 84, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Heroes_of_the_Storm_%2820138737788%29.jpg/500px-Heroes_of_the_Storm_%2820138737788%29.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "StarCraft", e: "🎮", r: 85, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Starcraft_Gamescom_2017_%2836851382835%29.jpg/500px-Starcraft_Gamescom_2017_%2836851382835%29.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Age of Empires", e: "🎮", r: 85, img: "https://upload.wikimedia.org/wikipedia/commons/4/40/Age_of_Empires_franchise_logo.png?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled" },
+      { n: "Age of Mythology", e: "🎮", r: 78, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Age_of_Mythology_promotional_logo.jpg/500px-Age_of_Mythology_promotional_logo.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Command & Conquer", e: "🎮", r: 85, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/C%26C-TD.png/500px-C%26C-TD.png?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Valkyria Chronicles", e: "🎮", r: 83, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Valkyria_Chronicles_logo.svg/500px-Valkyria_Chronicles_logo.svg.png?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Triangle Strategy", e: "🎮", r: 79, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Triangle_Strategy_logo.png/500px-Triangle_Strategy_logo.png?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Hearthstone", e: "🎮", r: 81, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Pyrkon_2018_Heartstone_Cosplay.jpg/500px-Pyrkon_2018_Heartstone_Cosplay.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Legends of Runeterra", e: "🎮", r: 78, img: "https://upload.wikimedia.org/wikipedia/commons/e/e1/Logo_Legends_of_Runeterra.png?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled" },
+    ],
+    fiesta: [
+      { n: "Festival de Benicàssim", e: "🎉", r: 90, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Fib2005.jpg/500px-Fib2005.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Festival Primavera Sound", e: "🎉", r: 84, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Portishead_%40_Primavera_Sound_5.jpg/500px-Portishead_%40_Primavera_Sound_5.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Festival Viña Rock", e: "🎉", r: 87, img: "https://upload.wikimedia.org/wikipedia/commons/e/e1/Vi%C3%B1a_Rock_2001.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled" },
+      { n: "Festival de San Sebastián", e: "🎉", r: 82, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/62_zinemaldia_kursaal.JPG/500px-62_zinemaldia_kursaal.JPG?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Fiesta Mayor", e: "🎉", r: 80, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Fiestas_de_San_Juan_Albacete.jpg/500px-Fiestas_de_San_Juan_Albacete.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "La Patum", e: "🎉", r: 86, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Salt_de_Plens.jpg/500px-Salt_de_Plens.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Corpus Christi", e: "🎉", r: 82, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Corpus_Barcelona_2006.jpg/500px-Corpus_Barcelona_2006.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Moros y cristianos", e: "🎉", r: 83, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Castillo_en_manos_cristianas%2C_Aldeire_-Gr-%2C_Demetrio_E._Brisset%2C_1981.jpg/500px-Castillo_en_manos_cristianas%2C_Aldeire_-Gr-%2C_Demetrio_E._Brisset%2C_1981.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+    ],
+    canciones: [
+      { n: "Rolling in the Deep", e: "🎵", r: 85, s: "Adele", img: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/eb/ca/25/ebca2596-cd1e-b295-91a3-771c868d0a79/191404113868.png/600x600bb.jpg" },
+      { n: "Someone Like You", e: "🎵", r: 82, s: "Adele", img: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/eb/ca/25/ebca2596-cd1e-b295-91a3-771c868d0a79/191404113868.png/600x600bb.jpg" },
+      { n: "Rumour Has It", e: "🎵", r: 68, s: "Adele", img: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/eb/ca/25/ebca2596-cd1e-b295-91a3-771c868d0a79/191404113868.png/600x600bb.jpg" },
+      { n: "Skyfall", e: "🎵", r: 78, s: "Adele", img: "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/b3/fe/cf/b3fecf76-0359-8e14-0651-4b101fc68a3f/886443673632.jpg/600x600bb.jpg" },
+      { n: "Hello", e: "🎵", r: 80, s: "Adele", img: "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/08/8c/24/088c2405-2e33-801b-5c38-e967f2c01e69/191404113974.png/600x600bb.jpg" },
+      { n: "Viva la Vida", e: "🎵", r: 82, s: "Coldplay", img: "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/52/aa/85/52aa851f-15b7-6322-f91f-df84b15b7b19/190295978044.jpg/600x600bb.jpg" },
+      { n: "Yellow", e: "🎵", r: 80, s: "Coldplay", img: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f5/93/8c/f5938c49-964c-31d1-4b33-78b634f71fb7/190295978075.jpg/600x600bb.jpg" },
+      { n: "The Scientist", e: "🎵", r: 76, s: "Coldplay", img: "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/b9/b4/2a/b9b42ad1-1e25-5096-da43-497a247e69a3/190295978051.jpg/600x600bb.jpg" },
+      { n: "Fix You", e: "🎵", r: 80, s: "Coldplay", img: "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/0c/82/48/0c8248a8-4a5b-d30d-8056-f32d650d2fc9/190295978068.jpg/600x600bb.jpg" },
+      { n: "Hymn for the Weekend", e: "🎵", r: 68, s: "Coldplay", img: "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/c8/0a/6d/c80a6df9-e55a-fb83-0311-f4776984ac67/mzm.lasidxkv.jpg/600x600bb.jpg" },
+      { n: "Clocks", e: "🎵", r: 78, s: "Coldplay", img: "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/b9/b4/2a/b9b42ad1-1e25-5096-da43-497a247e69a3/190295978051.jpg/600x600bb.jpg" },
+      { n: "Speed of Sound", e: "🎵", r: 70, s: "Coldplay", img: "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/0c/82/48/0c8248a8-4a5b-d30d-8056-f32d650d2fc9/190295978068.jpg/600x600bb.jpg" },
+      { n: "In My Place", e: "🎵", r: 66, s: "Coldplay", img: "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/b9/b4/2a/b9b42ad1-1e25-5096-da43-497a247e69a3/190295978051.jpg/600x600bb.jpg" },
+      { n: "Use Somebody", e: "🎵", r: 70, s: "Kings of Leon", img: "https://is1-ssl.mzstatic.com/image/thumb/Features125/v4/74/25/4c/74254c8b-e03d-44e8-304d-4cde508b8cfb/dj.swemfdrr.jpg/600x600bb.jpg" },
+      { n: "Sex on Fire", e: "🎵", r: 72, s: "Kings of Leon", img: "https://is1-ssl.mzstatic.com/image/thumb/Features125/v4/74/25/4c/74254c8b-e03d-44e8-304d-4cde508b8cfb/dj.swemfdrr.jpg/600x600bb.jpg" },
+      { n: "Mr. Brightside", e: "🎵", r: 86, s: "The Killers", img: "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/11/64/9c/11649c80-2066-dba8-77a9-df7eecae26c1/17UM1IM06937.rgb.jpg/600x600bb.jpg" },
+      { n: "Human", e: "🎵", r: 66, s: "The Killers", img: "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/3c/92/f4/3c92f4ee-056a-1263-da82-59e2cef01ffe/17UM1IM06936.rgb.jpg/600x600bb.jpg" },
+      { n: "Take Me Out", e: "🎵", r: 72, s: "Franz Ferdinand", img: "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/83/c6/54/83c6541f-3b90-b46a-b46a-17bf8fd9af16/5034202113645.png/600x600bb.jpg" },
+      { n: "Chelsea Dagger", e: "🎵", r: 58, s: "The Fratellis", img: "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/ea/82/10/ea821036-3ef3-da6d-5b98-420968cbf86b/00602498472439.rgb.jpg/600x600bb.jpg" },
+      { n: "She Moves in Her Own Way", e: "🎵", r: 58, s: "The Kooks", img: "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/0c/9d/f5/0c9df53b-daca-dd82-ede9-2fda67d9f529/13UADIM60831.rgb.jpg/600x600bb.jpg" },
+      { n: "Somewhere Only We Know", e: "🎵", r: 70, s: "Keane", img: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/89/a6/f7/89a6f7be-a0e0-2524-a13b-6b5df7b7534a/06UMGIM24399.rgb.jpg/600x600bb.jpg" },
+      { n: "Everybody's Changing", e: "🎵", r: 64, s: "Keane", img: "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/6f/7a/fd/6f7afdfd-1699-0a38-4714-e9be679c9d41/24UMGIM07866.rgb.jpg/600x600bb.jpg" },
+      { n: "Chasing Cars", e: "🎵", r: 74, s: "Snow Patrol", img: "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/c4/25/bf/c425bf7c-f3d8-6baf-7397-40868971f77f/06UMGIM43473.rgb.jpg/600x600bb.jpg" },
+      { n: "Run", e: "🎵", r: 68, s: "Snow Patrol", img: "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/d3/4f/62/d34f629f-25c0-6967-62e4-a443f7ae644f/23UMGIM17582.rgb.jpg/600x600bb.jpg" },
+      { n: "I Predict a Riot", e: "🎵", r: 60, s: "Kaiser Chiefs", img: "https://is1-ssl.mzstatic.com/image/thumb/Music20/v4/91/55/73/915573b3-6c59-5f39-7824-7394c8f21886/190374306911.jpg/600x600bb.jpg" },
+      { n: "Reptilia", e: "🎵", r: 70, s: "The Strokes", img: "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/f7/e9/2a/f7e92a48-0e20-8286-bbbf-80bd85fbb1af/mzi.gcledsjj.jpg/600x600bb.jpg" },
+      { n: "12:51", e: "🎵", r: 58, s: "The Strokes", img: "https://is1-ssl.mzstatic.com/image/thumb/Music/96/dc/86/mzi.sglozhks.jpg/600x600bb.jpg" },
+      { n: "Juicebox", e: "🎵", r: 60, s: "The Strokes", img: "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/f4/c4/25/f4c42532-a348-27f5-1521-4783fdc52a55/888880789709.jpg/600x600bb.jpg" },
+      { n: "Seven Nation Army", e: "🎵", r: 84, s: "The White Stripes", img: "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/07/25/09/0725098a-09f4-f240-e551-94384a590371/886448799009.jpg/600x600bb.jpg" },
+      { n: "Icky Thump", e: "🎵", r: 58, s: "The White Stripes", img: "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/be/f2/64/bef264da-3fb5-f4e9-a044-5b3655063ab9/886448800996.jpg/600x600bb.jpg" },
+      { n: "Dani California", e: "🎵", r: 70, s: "Red Hot Chili Peppers", img: "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/b3/c7/92/b3c79219-56da-c92d-2d3d-251d2f0311da/mzi.uftybaxp.jpg/600x600bb.jpg" },
+    ],
+  };
+  Object.keys(ADD).forEach((id)=>{ const t=THEMES.find(x=>x.id===id); if(t) t.lots.push(...ADD[id]); });
+})();
+</script>
+<script>
 
 /* ---------- collectible-figurine art (pure SVG, offline) ---------- */
 function entitySVG(lot, theme, mini) {
