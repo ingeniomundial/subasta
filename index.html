@@ -4233,6 +4233,47 @@ const THEMES = [  {
 })();
 </script>
 <script>
+(function fiestaGente(){
+  // DJs y cantantes de la fiesta, con foto verificada de cada uno (y del tributo, no de la banda original).
+  const GENTE = [
+    {"n": "David Guetta", "e": "🎧", "r": 92, "s": "Electro-house de estadio", "img": "fiesta/gente/david-guetta.jpg"},
+    {"n": "Steve Aoki", "e": "🎧", "r": 90, "s": "Pasteles y saltos", "img": "fiesta/gente/steve-aoki.jpg"},
+    {"n": "Tiësto", "e": "🎧", "r": 91, "s": "Trance y himnos", "img": "fiesta/gente/ti-sto.jpg"},
+    {"n": "Calvin Harris", "e": "🎧", "r": 90, "s": "Dance pop", "img": "fiesta/gente/calvin-harris.jpg"},
+    {"n": "Martin Garrix", "e": "🎧", "r": 88, "s": "Big room", "img": "fiesta/gente/martin-garrix.jpg"},
+    {"n": "Bad Bunny", "e": "🎤", "r": 93, "s": "Reguetón de estadio", "img": "fiesta/gente/bad-bunny.jpg"},
+    {"n": "Rosalía", "e": "🎤", "r": 92, "s": "Flamenco pop", "img": "fiesta/gente/rosal-a.jpg"},
+    {"n": "Taylor Swift", "e": "🎤", "r": 94, "s": "Pop global", "img": "fiesta/gente/taylor-swift.jpg"},
+    {"n": "Karol G", "e": "🎤", "r": 91, "s": "Reguetón", "img": "fiesta/gente/karol-g.jpg"},
+    {"n": "The Weeknd", "e": "🎤", "r": 92, "s": "R&B oscuro", "img": "fiesta/gente/the-weeknd.jpg"},
+    {"n": "Dua Lipa", "e": "🎤", "r": 90, "s": "Disco pop", "img": "fiesta/gente/dua-lipa.jpg"},
+    {"n": "Shakira", "e": "🎤", "r": 93, "s": "Clásico que no falla", "img": "fiesta/gente/shakira.jpg"},
+    {"n": "Quevedo", "e": "🎤", "r": 84, "s": "Urbano", "img": "fiesta/gente/quevedo.jpg"},
+    {"n": "Feid", "e": "🎤", "r": 85, "s": "Reguetón colombiano", "img": "fiesta/gente/feid.jpg"},
+    {"n": "Melendi", "e": "🎤", "r": 82, "s": "Pop de verbena", "img": "fiesta/gente/melendi.jpg"},
+    {"n": "Manuel Carrasco", "e": "🎤", "r": 82, "s": "Baladas y directo", "img": "fiesta/gente/manuel-carrasco.jpg"},
+    {"n": "Pablo Alborán", "e": "🎤", "r": 81, "s": "Voz y balada", "img": "fiesta/gente/pablo-albor-n.jpg"},
+    {"n": "Aitana", "e": "🎤", "r": 84, "s": "Pop", "img": "fiesta/gente/aitana.jpg"},
+    {"n": "Lola Índigo", "e": "🎤", "r": 80, "s": "Pop urbano", "img": "fiesta/gente/lola-ndigo.jpg"},
+    {"n": "C. Tangana", "e": "🎤", "r": 85, "s": "Urbano de autor", "img": "fiesta/gente/c-tangana.jpg"},
+    {"n": "Morad", "e": "🎤", "r": 80, "s": "Rap de barrio", "img": "fiesta/gente/morad.jpg"},
+    {"n": "Kiko Rivera", "e": "🎧", "r": 58, "s": "Ni tan bueno, y aun así lo petó", "img": "fiesta/gente/kiko-rivera.jpg"},
+    {"n": "Juan Magán", "e": "🎧", "r": 62, "s": "Electrolatino", "img": "fiesta/gente/juan-mag-n.jpg"},
+    {"n": "Fonsi Nieto", "e": "🎧", "r": 60, "s": "Del motor a la cabina", "img": "fiesta/gente/fonsi-nieto.jpg"},
+    {"n": "Mochetaguetta", "e": "🔊", "r": 48, "s": "Discomóvil de Sanchidrián (Ávila)", "img": "fiesta/gente/mochetaguetta.jpg"}
+  ];
+  function apply(){
+    const t = THEMES.find(x => x.id === "fiesta");
+    if (!t) return;
+    const have = new Set(t.lots.map(l => l.n));
+    GENTE.forEach(g => { if (!have.has(g.n)) t.lots.push(Object.assign({}, g)); });
+  }
+  apply();
+  if (document.addEventListener) document.addEventListener("DOMContentLoaded", apply);
+  if (typeof setTimeout === "function") setTimeout(apply, 600);
+})();
+</script>
+<script>
 
 /* ---------- collectible-figurine art (pure SVG, offline) ---------- */
 function entitySVG(lot, theme, mini) {
