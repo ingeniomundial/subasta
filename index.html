@@ -4376,6 +4376,50 @@ const THEMES = [  {
 })();
 </script>
 <script>
+(function fiestaMas3(){
+  const MAS = [
+    {"n": "Camareros", "e": "🤵", "r": 66, "s": "Alguien que sirve", "img": "fiesta/mejoras3/camareros.jpg"},
+    {"n": "Escenarios giratorios", "e": "🔄", "r": 80, "s": "Escenario que gira", "img": "fiesta/mejoras3/escenarios-giratorios.jpg"},
+    {"n": "Ambientes de neón", "e": "🟣", "r": 74, "s": "Todo en neón", "img": "fiesta/mejoras3/ambientes-de-ne-n.jpg"},
+    {"n": "Autobuses de fiesta", "e": "🚌", "r": 76, "s": "Fiesta que se mueve", "img": "fiesta/mejoras3/autobuses-de-fiesta.jpg"}
+  ];
+  function apply(){
+    const t = THEMES.find(x => x.id === "fiesta");
+    if (!t) return;
+    const have = new Set(t.lots.map(l => l.n));
+    MAS.forEach(m => { if (!have.has(m.n)) t.lots.push(Object.assign({}, m)); });
+  }
+  apply();
+  if (document.addEventListener) document.addEventListener("DOMContentLoaded", apply);
+  if (typeof setTimeout === "function") setTimeout(apply, 900);
+})();
+</script>
+<script>
+(function fiestaMas4(){
+  const MAS = [
+    {"n": "Copas de vino", "e": "🍷", "r": 62, "s": "Brindis con vino", "img": "fiesta/mejoras4/copas-de-vino.jpg"},
+    {"n": "Mesas de dulces", "e": "🍬", "r": 72, "s": "Mesa de dulces", "img": "fiesta/mejoras4/mesas-de-dulces.jpg"},
+    {"n": "Churrería", "e": "🍩", "r": 66, "s": "Churros al momento", "img": "fiesta/mejoras4/churrer-a.jpg"},
+    {"n": "Cuarteto de cuerda", "e": "🎻", "r": 74, "s": "Música en directo", "img": "fiesta/mejoras4/cuarteto-de-cuerda.jpg"},
+    {"n": "Fuente de agua", "e": "⛲", "r": 70, "s": "Fuente en el jardín", "img": "fiesta/mejoras4/fuente-de-agua.jpg"},
+    {"n": "Guirnaldas de flores", "e": "💐", "r": 64, "s": "Flores por todas partes", "img": "fiesta/mejoras4/guirnaldas-de-flores.jpg"},
+    {"n": "Puesto de palomitas", "e": "🍿", "r": 62, "s": "Palomitas de feria", "img": "fiesta/mejoras4/puesto-de-palomitas.jpg"},
+    {"n": "Tobogán acuático", "e": "🛝", "r": 82, "s": "Tobogán a la piscina", "img": "fiesta/mejoras4/tobog-n-acu-tico.jpg"},
+    {"n": "Trío de jazz", "e": "🎷", "r": 76, "s": "Jazz en directo", "img": "fiesta/mejoras4/tr-o-de-jazz.jpg"},
+    {"n": "Zona de sombra con velas", "e": "⛱️", "r": 66, "s": "Velas para el sol", "img": "fiesta/mejoras4/zona-de-sombra-con-velas.jpg"}
+  ];
+  function apply(){
+    const t = THEMES.find(x => x.id === "fiesta");
+    if (!t) return;
+    const have = new Set(t.lots.map(l => l.n));
+    MAS.forEach(m => { if (!have.has(m.n)) t.lots.push(Object.assign({}, m)); });
+  }
+  apply();
+  if (document.addEventListener) document.addEventListener("DOMContentLoaded", apply);
+  if (typeof setTimeout === "function") setTimeout(apply, 1000);
+})();
+</script>
+<script>
 
 /* ---------- collectible-figurine art (pure SVG, offline) ---------- */
 function entitySVG(lot, theme, mini) {
