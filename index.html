@@ -3953,6 +3953,17 @@ const THEMES = [  {
 })();
 </script>
 <script>
+(function fixLuqueYCarlosVicente(){
+  const t = THEMES.find(x=>x.id==="futbol");
+  if(!t) return;
+  // Luque: Juan lo ha pedido fuera, aunque la foto fuera correcta.
+  t.lots = t.lots.filter(l => l.n !== "Luque");
+  // Carlos Vicente: la foto publicada era un político argentino. Ahora, la del Alavés (foto de prensa, pedida así).
+  const cv = t.lots.find(l => l.n === "Carlos Vicente");
+  if (cv) cv.img = "carlos-vicente.jpg";
+})();
+</script>
+<script>
 
 /* ---------- collectible-figurine art (pure SVG, offline) ---------- */
 function entitySVG(lot, theme, mini) {
