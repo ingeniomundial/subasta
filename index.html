@@ -427,12 +427,18 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .artbox.mini.f-face img{object-position:50% 24%;transform:none}
 .artbox.f-bust img{object-fit:cover;object-position:50% 22%}
 .artbox.f-poster img{object-fit:contain;background:#06060a}
+/* relleno con la propia foto desenfocada: sin bandas negras y sin recortar bandera ni monumento */
+.artbox.f-fill::before{content:"";position:absolute;inset:-16%;background-image:var(--bgi);background-size:cover;background-position:50% 50%;filter:blur(18px) brightness(.46) saturate(1.15)}
+.artbox.f-fill img{object-fit:contain;background:transparent!important}
+.artbox.f-fill:has(img) svg{opacity:0}
+.lb-art.f-fill:has(img) svg{opacity:0}
 /* ---------- lightbox ---------- */
 .lightbox{position:fixed;inset:0;z-index:220;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(6,6,9,.95);padding:22px}
 .lightbox.on{display:flex}
 .lb-art{position:relative;width:88vw;height:68vh;border-radius:18px;overflow:hidden;background:#0d0d11;box-shadow:0 26px 60px -22px #000}
 .lb-art svg{position:absolute;inset:0;width:100%;height:100%}
 .lb-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.lb-art.f-fill::before{content:"";position:absolute;inset:-8%;background-image:var(--bgi);background-size:cover;background-position:50% 50%;filter:blur(26px) brightness(.42) saturate(1.15)}
 .lb-name{font-weight:900;font-size:19px;letter-spacing:.03em;text-transform:uppercase;text-align:center;max-width:88vw}
 .lb-x{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:16px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-size:17px;font-weight:800;z-index:2}
 
@@ -4721,11 +4727,13 @@ function entitySVG(lot, theme, mini) {
 const LB = [];
 function artHTML(lot, theme, mini) {
   const svg = entitySVG(lot, theme, mini);
-  const fit = theme && theme.fit ? " f-" + theme.fit : "";
+  const fill = !!(theme && (theme.id === "paises" || theme.id === "monumentos") && lot.img);
+  const fit = (theme && theme.fit ? " f-" + theme.fit : "") + (fill ? " f-fill" : "");
   const idx = LB.push({ lot: lot, theme: theme }) - 1;
   const fp = lot.p ? ` style="object-position:${lot.p};transform-origin:${lot.p};transform:scale(1.18)"` : "";
   const img = lot.img ? `<img src="${lot.img}" alt="" loading="lazy" referrerpolicy="no-referrer"${fp} onerror="this.remove()">` : "";
-  return `<div class="artbox${fit}${mini ? " mini" : ""}" data-lbi="${idx}">${svg}${img}</div>`;
+  const bgs = fill ? ` style="--bgi:url('${lot.img}')"` : "";
+  return `<div class="artbox${fit}${mini ? " mini" : ""}"${bgs} data-lbi="${idx}">${svg}${img}</div>`;
 }
 
 /* ---------- ver la imagen en grande ---------- */
@@ -4733,7 +4741,11 @@ function openLightbox(i) {
   const rec = LB[i];
   const lb = $("#lightbox");
   if (!rec || !lb) return;
-  $("#lbBody").innerHTML = entitySVG(rec.lot, rec.theme, false) +
+  const lbb = $("#lbBody");
+  const lbfill = !!(rec.theme && (rec.theme.id === "paises" || rec.theme.id === "monumentos") && rec.lot.img);
+  if (lbfill) { lbb.style.setProperty("--bgi", "url('" + rec.lot.img + "')"); lbb.classList.add("f-fill"); }
+  else { lbb.style.removeProperty("--bgi"); lbb.classList.remove("f-fill"); }
+  lbb.innerHTML = entitySVG(rec.lot, rec.theme, false) +
     (rec.lot.img ? `<img src="${rec.lot.img}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : "");
   $("#lbName").textContent = rec.lot.n;
   lb.classList.add("on");
