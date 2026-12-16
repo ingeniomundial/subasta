@@ -3945,6 +3945,14 @@ const THEMES = [  {
 })();
 </script>
 <script>
+(function auditFix1(){
+  const t = THEMES.find(x=>x.id==="futbol");
+  if(!t) return;
+  // Klose: la foto era de un partido benéfico y no es él (camiseta naranja). Fuera antes que mal.
+  t.lots = t.lots.filter(l => l.n !== "Klose");
+})();
+</script>
+<script>
 
 /* ---------- collectible-figurine art (pure SVG, offline) ---------- */
 function entitySVG(lot, theme, mini) {
