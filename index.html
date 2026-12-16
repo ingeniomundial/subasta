@@ -1625,6 +1625,142 @@ const THEMES = [  {
   }
 })();
 </script>
+<style>
+
+/* ================= identidad 2.0: fondo, marca, formas ================= */
+.bokeh i{display:none!important}
+.bokeh{
+  background:
+    radial-gradient(120% 62% at 50% -14%, rgba(183,227,106,.11) 0%, rgba(12,13,15,0) 62%),
+    radial-gradient(70% 45% at 100% 4%, rgba(122,180,255,.07) 0%, rgba(12,13,15,0) 60%),
+    linear-gradient(180deg,#0c0d0f 0%, #08080a 100%)!important;
+}
+
+/* marca: palabra limpia, sin el número gigante ni las barras */
+.logo-num{display:none!important}
+.logo-word .bars{display:none!important}
+.logo{padding:2px 0 0}
+.logo-word{
+  margin-top:0;gap:12px;align-items:center;
+  font-size:clamp(40px,12.5vw,56px);font-weight:800;letter-spacing:-.04em;text-shadow:none;
+  background:linear-gradient(180deg,#ffffff 18%,#b6b6c1 100%);
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent;
+}
+.logo-word::before{
+  content:"";width:.78em;height:.78em;border-radius:26%;flex:0 0 auto;
+  background:linear-gradient(160deg,var(--acc) 0%,#7fb43a 100%);
+  box-shadow:0 10px 26px -12px rgba(183,227,106,.85), inset 0 1px 0 rgba(255,255,255,.5);
+}
+.logo::after{
+  content:"20 $ por cabeza · puja a ciegas";
+  display:block;margin-top:12px;font-size:11px;font-weight:800;
+  letter-spacing:.24em;text-transform:uppercase;color:var(--faint);
+}
+
+/* filas: tarjetas sueltas con baldosa de icono */
+.settings{background:transparent;box-shadow:none;border-radius:0;overflow:visible;display:flex;flex-direction:column;gap:10px}
+.srow{
+  background:var(--card);border:1px solid rgba(255,255,255,.055);border-radius:20px;border-bottom:1px solid rgba(255,255,255,.055);
+  padding:15px 16px;gap:14px;box-shadow:0 16px 34px -28px #000;
+}
+.srow:last-child{border-bottom:1px solid rgba(255,255,255,.055)}
+.srow .ri{
+  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:18px;
+  background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.04));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09);
+}
+.srow .rl{font-size:19px;font-weight:650;letter-spacing:-.015em}
+.srow .rv{font-size:16.5px}
+.srow .chev{font-size:19px;margin-left:0}
+
+/* botones: rectángulo redondeado, no pastilla */
+.btn-start{
+  border-radius:20px;padding:20px 22px;font-size:20px;letter-spacing:-.02em;
+  background:linear-gradient(180deg,#ffffff 0%,#e9e9ef 100%);
+  box-shadow:0 20px 44px -26px rgba(255,255,255,.6), inset 0 -1px 0 rgba(0,0,0,.14);
+}
+.btn-alt{border-radius:20px;padding:14px 16px}
+
+/* pantalla de puja */
+.artbox{border-radius:24px;box-shadow:0 20px 44px -30px #000, inset 0 0 0 1px rgba(255,255,255,.07)}
+.price-pill{border-radius:13px;background:linear-gradient(180deg,#fff,#e9e9ef)}
+.pcol{border-radius:22px}
+.slot{border-radius:16px}
+.pill-bid{
+  border-radius:18px;
+  background:linear-gradient(180deg,var(--acc) 0%,#9ed452 100%);
+  box-shadow:0 16px 34px -20px var(--acc), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.round{border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.07)}
+.round.plus{border-radius:16px}
+
+/* resultados */
+.rank-row{border-radius:16px}
+.rc-cell{border-radius:18px}
+.turn-tag{border-radius:12px}
+
+</style>
+<script>
+/* ---------- temas nuevos: Dinosaurios y Deportes ---------- */
+(function themes3() {
+  if (THEMES.some((t) => t.id === "dinos")) return;
+  THEMES.push({
+    id: "dinos", name: "Dinosaurios", emoji: "\u{1F996}", unit: "dinosaurios",
+    c1: "#a9e86a", c2: "#2f7a1f", c3: "#0a1406", glow: "150,230,110",
+    lots: [
+      { n: "Tyrannosaurus rex", e: "🦖", r: 98, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Tyrannosaurus_Rex_Holotype.jpg/500px-Tyrannosaurus_Rex_Holotype.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Velociraptor", e: "🦖", r: 92, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Velociraptor_Wyoming_Dinosaur_Center.jpg/500px-Velociraptor_Wyoming_Dinosaur_Center.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Espinosaurio", e: "🦖", r: 91, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Spinosaurus_new_skull.jpg/500px-Spinosaurus_new_skull.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Triceratops", e: "🦕", r: 90, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/LA-Triceratops_mount-2.jpg/500px-LA-Triceratops_mount-2.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Estegosaurio", e: "🦕", r: 89, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Stegosaurus_stenops_Life_Reconstruction.png/500px-Stegosaurus_stenops_Life_Reconstruction.png?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Braquiosaurio", e: "🦕", r: 88, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Brachiosaurus_altithorax.jpg/500px-Brachiosaurus_altithorax.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Alosaurio", e: "🦖", r: 85, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Allosaurus_SDNHM.jpg/500px-Allosaurus_SDNHM.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Anquilosaurio", e: "🦕", r: 84, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Ankylosaurus_magniventris_reconstruction.png/500px-Ankylosaurus_magniventris_reconstruction.png?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Carnotauro", e: "🦖", r: 83, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Carnotaurus%2C_Chlup%C3%A1%C4%8D_Museum%2C_Prague-2.jpg/500px-Carnotaurus%2C_Chlup%C3%A1%C4%8D_Museum%2C_Prague-2.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Pteranodon", e: "🦅", r: 82, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Pteranodon_amnh_martyniuk.jpg/500px-Pteranodon_amnh_martyniuk.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Mosasaurio", e: "🐋", r: 81, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/MosasaurMaastricht080910.JPG/500px-MosasaurMaastricht080910.JPG?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Diplodocus", e: "🦕", r: 80, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Diplodocus_model.jpg/500px-Diplodocus_model.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Parasaurolophus", e: "🦕", r: 78, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/FMNH_Parasaurolophus_fossil.jpg/500px-FMNH_Parasaurolophus_fossil.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Deinonychus", e: "🦖", r: 77, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/FMNH_Deinonychus.JPG/500px-FMNH_Deinonychus.JPG?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Archaeopteryx", e: "🐦", r: 76, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Archaeopteryx_lithographica_%28Berlin_specimen%29.jpg/500px-Archaeopteryx_lithographica_%28Berlin_specimen%29.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Iguanodon", e: "🦕", r: 74, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Iguanodon_de_Bernissart_IRSNB_01.JPG/500px-Iguanodon_de_Bernissart_IRSNB_01.JPG?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Dilofosaurio", e: "🦖", r: 72, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Dilophosaurus_wetherilli.PNG/500px-Dilophosaurus_wetherilli.PNG?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Ceratosaurio", e: "🦖", r: 70, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Ceratosaurus_nasicornis_DB.jpg/500px-Ceratosaurus_nasicornis_DB.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Therizinosaurus", e: "🦖", r: 68, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Therizinosaurus_NT.jpg/500px-Therizinosaurus_NT.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Paquicefalosaurio", e: "🦕", r: 66, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Pachycephalosaurus_wyomingensis_dinosaur_%28Upper_Cretaceous%3B_Montana%2C_USA%29.jpg/500px-Pachycephalosaurus_wyomingensis_dinosaur_%28Upper_Cretaceous%3B_Montana%2C_USA%29.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Oviraptor", e: "🦖", r: 63, img: "https://upload.wikimedia.org/wikipedia/commons/2/24/Oviraptor_digital1.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled" },
+      { n: "Gallimimus", e: "🦖", r: 60, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Gallimimus_Restoration.png/500px-Gallimimus_Restoration.png?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Protoceratops", e: "🦕", r: 58, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Protoceratops_reconstruction.png/500px-Protoceratops_reconstruction.png?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Ammonites", e: "🐚", r: 55, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Amaltheus_gibbosus.JPG/500px-Amaltheus_gibbosus.JPG?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Plateosaurus", e: "🦕", r: 52, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Plateosaurus_Skelett_2.jpg/500px-Plateosaurus_Skelett_2.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Compsognathus", e: "🦖", r: 45, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Compsognathus_BW.jpg/500px-Compsognathus_BW.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+    ]
+  });
+  THEMES.push({
+    id: "deportes", name: "Deportes", emoji: "\u{1F3C6}", unit: "objetos de deporte",
+    c1: "#6ff0d8", c2: "#0e8f7a", c3: "#04150f", glow: "110,240,215",
+    lots: [
+      { n: "Medalla de oro", e: "🥇", r: 92, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Nancy_Johnson.jpg/500px-Nancy_Johnson.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Balón de fútbol", e: "⚽", r: 88, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/%D0%A4%D0%9A_%22%D0%9A%D0%BE%D0%BB%D0%BE%D1%81%22_%28%D0%97%D0%B0%D1%87%D0%B5%D0%BF%D0%B8%D0%BB%D0%BE%D0%B2%D0%BA%D0%B0%2C_%D0%A5%D0%B0%D1%80%D1%8C%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%B0%D1%8F_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C%29_-_%D0%A4%D0%9A_%22%D0%91%D0%B0%D0%BB%D0%BA%D0%B0%D0%BD%D1%8B%22_%28%D0%97%D0%B0%D1%80%D1%8F%2C_%D0%9E%D0%B4%D0%B5%D1%81%D1%81%D0%BA%D0%B0%D1%8F_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C%29_%2818790931100%29.jpg/500px-thumbnail.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Casco de moto", e: "🏍️", r: 84, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Valentino_Rossi%27s_AGV_helmets.jpg/500px-Valentino_Rossi%27s_AGV_helmets.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Tabla de surf", e: "🏄", r: 82, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Surf_museum_boards1.jpg/500px-Surf_museum_boards1.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Raqueta de tenis", e: "🎾", r: 80, img: "https://upload.wikimedia.org/wikipedia/commons/d/d7/Real-tennis-rackets-balls.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled" },
+      { n: "Guantes de boxeo", e: "🥊", r: 78, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Boxing_gloves.jpg/500px-Boxing_gloves.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Balón de baloncesto", e: "🏀", r: 76, img: "https://upload.wikimedia.org/wikipedia/commons/7/7a/Basketball.png?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled" },
+      { n: "Monopatín", e: "🛹", r: 74, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Skateboarder_in_the_air.jpg/500px-Skateboarder_in_the_air.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Kayak", e: "🛶", r: 72, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/%E3%82%A4%E3%83%B3%E3%83%95%E3%83%AC%E3%83%BC%E3%82%BF%E3%83%96%E3%83%AB%E3%83%BB%E3%82%BF%E3%82%A4%E3%83%97%E3%81%AE%E3%82%AB%E3%83%8C%E3%83%BC_%E5%B7%9D%E6%97%85%EF%BC%88%E3%83%AA%E3%83%90%E3%83%BC%E3%83%84%E3%83%BC%E3%83%AA%E3%83%B3%E3%82%B0%EF%BC%89%E5%8A%A0%E5%8F%A4%E5%B7%9D%E7%B7%A8_%E3%82%A4%E3%83%B3%E3%83%95%E3%83%AC%E3%83%BC%E3%82%BF%E3%83%96%E3%83%AB%E3%83%BB%E3%82%BF%E3%82%A4%E3%83%97P9170080.jpg/500px-%E3%82%A4%E3%83%B3%E3%83%95%E3%83%AC%E3%83%BC%E3%82%BF%E3%83%96%E3%83%AB%E3%83%BB%E3%82%BF%E3%82%A4%E3%83%97%E3%81%AE%E3%82%AB%E3%83%8C%E3%83%BC_%E5%B7%9D%E6%97%85%EF%BC%88%E3%83%AA%E3%83%90%E3%83%BC%E3%83%84%E3%83%BC%E3%83%AA%E3%83%B3%E3%82%B0%EF%BC%89%E5%8A%A0%E5%8F%A4%E5%B7%9D%E7%B7%A8_%E3%82%A4%E3%83%B3%E3%83%95%E3%83%AC%E3%83%BC%E3%82%BF%E3%83%96%E3%83%AB%E3%83%BB%E3%82%BF%E3%82%A4%E3%83%97P9170080.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Palo de golf", e: "⛳", r: 70, img: "https://upload.wikimedia.org/wikipedia/commons/3/34/Metal_clubs.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled" },
+      { n: "Guantes de portero", e: "🧤", r: 64, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Goalkeeper_Gloves2.jpg/500px-Goalkeeper_Gloves2.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Zapatilla de correr", e: "👟", r: 62, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Black_Converse_sneakers.JPG/500px-Black_Converse_sneakers.JPG?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Cronómetro", e: "⏱️", r: 58, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Chronoswiss_4a.jpg/500px-Chronoswiss_4a.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Mancuernas", e: "🏋️", r: 52, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Dumbbell.JPG/500px-Dumbbell.JPG?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Bicicleta estática", e: "🚴", r: 44, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Fahrrad-Ergometer_01_KMJ.jpg/500px-Fahrrad-Ergometer_01_KMJ.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
+      { n: "Silbato", e: "📢", r: 40, img: "https://upload.wikimedia.org/wikipedia/commons/d/d3/Police_whistles.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled" },
+    ]
+  });
+})();
+</script>
 <script>
 
 /* ---------- collectible-figurine art (pure SVG, offline) ---------- */
