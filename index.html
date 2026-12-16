@@ -3909,6 +3909,19 @@ const THEMES = [  {
 })();
 </script>
 <script>
+(function fotosFutbol(){
+  const FIX = {
+    "Suárez": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Luis_Su%C3%A1rez_NE_Revolution_Inter_Miami_7.9.25-053_%28cropped%29.jpg/500px-Luis_Su%C3%A1rez_NE_Revolution_Inter_Miami_7.9.25-053_%28cropped%29.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "Adriano": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Adriano_2009_%28cropped%29.jpg/500px-Adriano_2009_%28cropped%29.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  };
+  const OUT = ["Taibi","Manu Sánchez"];
+  const t = THEMES.find(x=>x.id==="futbol");
+  if (!t) return;
+  t.lots.forEach((l)=>{ if (FIX[l.n]) l.img = FIX[l.n]; });
+  t.lots = t.lots.filter((l)=>OUT.indexOf(l.n)<0 && !!l.img);
+})();
+</script>
+<script>
 
 /* ---------- collectible-figurine art (pure SVG, offline) ---------- */
 function entitySVG(lot, theme, mini) {
