@@ -1648,9 +1648,11 @@ const THEMES = [  {
   color:transparent;-webkit-text-fill-color:transparent;
 }
 .logo-word::before{
-  content:"";width:.78em;height:.78em;border-radius:26%;flex:0 0 auto;
-  background:linear-gradient(160deg,var(--acc) 0%,#7fb43a 100%);
-  box-shadow:0 10px 26px -12px rgba(183,227,106,.85), inset 0 1px 0 rgba(255,255,255,.5);
+  content:"$";width:.78em;height:.78em;border-radius:26%;flex:0 0 auto;
+  display:grid;place-items:center;
+  font-size:.6em;font-weight:900;letter-spacing:0;color:#10160a;-webkit-text-fill-color:#10160a;
+  background:linear-gradient(160deg,#c8f083 0%,#8cc244 100%);
+  box-shadow:0 10px 26px -12px rgba(183,227,106,.85), inset 0 1px 0 rgba(255,255,255,.6);
 }
 .logo::after{
   content:"20 $ por cabeza · puja a ciegas";
@@ -1707,6 +1709,7 @@ const THEMES = [  {
   if (THEMES.some((t) => t.id === "dinos")) return;
   THEMES.push({
     id: "dinos", name: "Dinosaurios", emoji: "\u{1F996}", unit: "dinosaurios",
+    fit: "poster",
     c1: "#a9e86a", c2: "#2f7a1f", c3: "#0a1406", glow: "150,230,110",
     lots: [
       { n: "Tyrannosaurus rex", e: "🦖", r: 98, img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Tyrannosaurus_Rex_Holotype.jpg/500px-Tyrannosaurus_Rex_Holotype.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail" },
