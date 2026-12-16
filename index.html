@@ -4342,6 +4342,40 @@ const THEMES = [  {
 })();
 </script>
 <script>
+(function fiestaMas2(){
+  const MAS = [
+    {"n": "Barcos", "e": "🛥️", "r": 84, "s": "Fiesta en el agua", "img": "fiesta/mejoras2/barcos.jpg"},
+    {"n": "Barbacoas", "e": "🍖", "r": 74, "s": "Brasa encendida", "img": "fiesta/mejoras2/barbacoas.jpg"},
+    {"n": "Escenarios", "e": "🎪", "r": 88, "s": "El sitio donde pasa todo", "img": "fiesta/mejoras2/escenarios.jpg"},
+    {"n": "Espuma", "e": "🫧", "r": 78, "s": "Fiesta de espuma", "img": "fiesta/mejoras2/espuma.jpg"},
+    {"n": "Globos", "e": "🎈", "r": 66, "s": "Globos por el aire", "img": "fiesta/mejoras2/globos.jpg"},
+    {"n": "Mariachis", "e": "🎺", "r": 72, "s": "Mariachis", "img": "fiesta/mejoras2/mariachis.jpg"},
+    {"n": "Pérgolas", "e": "🌿", "r": 68, "s": "Sombra con estilo", "img": "fiesta/mejoras2/p-rgolas.jpg"},
+    {"n": "Pistas de baile", "e": "💃", "r": 80, "s": "Pista iluminada", "img": "fiesta/mejoras2/pistas-de-baile.jpg"},
+    {"n": "Toldos", "e": "⛱️", "r": 60, "s": "Toldo para el sol", "img": "fiesta/mejoras2/toldos.jpg"},
+    {"n": "Torres de hielo", "e": "🧊", "r": 74, "s": "Escultura de hielo", "img": "fiesta/mejoras2/torres-de-hielo.jpg"},
+    {"n": "Villas", "e": "🏝️", "r": 90, "s": "Villa con piscina", "img": "fiesta/mejoras2/villas.jpg"},
+    {"n": "Zonas de descanso", "e": "🛋️", "r": 68, "s": "Sofás para respirar", "img": "fiesta/mejoras2/zonas-de-descanso.jpg"},
+    {"n": "Bengalas de humo", "e": "🧨", "r": 64, "s": "Humo de color", "img": "fiesta/mejoras2/bengalas-de-humo.jpg"},
+    {"n": "Barra de bar", "e": "🍾", "r": 76, "s": "Barra montada", "img": "fiesta/mejoras2/barra-de-bar.jpg"},
+    {"n": "Carpa blanca", "e": "⛺", "r": 86, "s": "Carpa de boda", "img": "fiesta/mejoras2/carpa-blanca.jpg"},
+    {"n": "Máquina de burbujas", "e": "🫧", "r": 66, "s": "Burbujas", "img": "fiesta/mejoras2/m-quina-de-burbujas.jpg"},
+    {"n": "Piscina de bolas", "e": "🔴", "r": 70, "s": "Piscina de bolas", "img": "fiesta/mejoras2/piscina-de-bolas.jpg"},
+    {"n": "Puesto de helados", "e": "🍦", "r": 68, "s": "Helados a la vista", "img": "fiesta/mejoras2/puesto-de-helados.jpg"},
+    {"n": "Tocadiscos", "e": "🎚️", "r": 72, "s": "Platos para pinchar", "img": "fiesta/mejoras2/tocadiscos.jpg"}
+  ];
+  function apply(){
+    const t = THEMES.find(x => x.id === "fiesta");
+    if (!t) return;
+    const have = new Set(t.lots.map(l => l.n));
+    MAS.forEach(m => { if (!have.has(m.n)) t.lots.push(Object.assign({}, m)); });
+  }
+  apply();
+  if (document.addEventListener) document.addEventListener("DOMContentLoaded", apply);
+  if (typeof setTimeout === "function") setTimeout(apply, 800);
+})();
+</script>
+<script>
 
 /* ---------- collectible-figurine art (pure SVG, offline) ---------- */
 function entitySVG(lot, theme, mini) {
