@@ -4274,6 +4274,74 @@ const THEMES = [  {
 })();
 </script>
 <script>
+(function fiestaMasMejoras(){
+  const MAS = [
+    {"n": "Barras de cócteles", "e": "🍸", "r": 78, "s": "Barra montada", "img": "fiesta/mejoras/barras-de-c-cteles.jpg"},
+    {"n": "Bartenders", "e": "🧑‍🍳", "r": 74, "s": "Alguien que sirve", "img": "fiesta/mejoras/bartenders.jpg"},
+    {"n": "Baterías", "e": "🥁", "r": 72, "s": "Ritmo en directo", "img": "fiesta/mejoras/bater-as.jpg"},
+    {"n": "Bolas de discoteca", "e": "🪩", "r": 76, "s": "El clásico que nunca falla", "img": "fiesta/mejoras/bolas-de-discoteca.jpg"},
+    {"n": "Calefactores de terraza", "e": "🔥", "r": 70, "s": "Fiesta en invierno", "img": "fiesta/mejoras/calefactores-de-terraza.jpg"},
+    {"n": "Camiones de helados", "e": "🍦", "r": 72, "s": "Helado a domicilio", "img": "fiesta/mejoras/camiones-de-helados.jpg"},
+    {"n": "Carpas de circo", "e": "🎪", "r": 86, "s": "Techado y con encanto", "img": "fiesta/mejoras/carpas-de-circo.jpg"},
+    {"n": "Carritos de churros", "e": "🍩", "r": 66, "s": "Churros a las cuatro", "img": "fiesta/mejoras/carritos-de-churros.jpg"},
+    {"n": "Castillos de fuegos", "e": "🎇", "r": 88, "s": "Cierre por todo lo alto", "img": "fiesta/mejoras/castillos-de-fuegos.jpg"},
+    {"n": "Cenefas de luces", "e": "✨", "r": 68, "s": "Luz de colores", "img": "fiesta/mejoras/cenefas-de-luces.jpg"},
+    {"n": "Cervezas artesanales", "e": "🍺", "r": 74, "s": "Cerveza con carácter", "img": "fiesta/mejoras/cervezas-artesanales.jpg"},
+    {"n": "Champán", "e": "🍾", "r": 82, "s": "Pompa de verdad", "img": "fiesta/mejoras/champ-n.jpg"},
+    {"n": "Chiringuitos", "e": "🏖️", "r": 78, "s": "Bar de playa", "img": "fiesta/mejoras/chiringuitos.jpg"},
+    {"n": "Dardos electrónicos", "e": "🎯", "r": 60, "s": "Competición de sobremesa", "img": "fiesta/mejoras/dardos-electr-nicos.jpg"},
+    {"n": "Equipos de limpieza", "e": "🧽", "r": 72, "s": "Que amanezca limpio", "img": "fiesta/mejoras/equipos-de-limpieza.jpg"},
+    {"n": "Escaleras iluminadas", "e": "🪜", "r": 70, "s": "Entrada con efecto", "img": "fiesta/mejoras/escaleras-iluminadas.jpg"},
+    {"n": "Estufas de terraza", "e": "🔥", "r": 66, "s": "Calor en la terraza", "img": "fiesta/mejoras/estufas-de-terraza.jpg"},
+    {"n": "Fiestas black tie", "e": "🤵", "r": 76, "s": "Etiqueta y copa", "img": "fiesta/mejoras/fiestas-black-tie.jpg"},
+    {"n": "Fiestas temáticas de los años 20", "e": "🎩", "r": 74, "s": "Gatsby", "img": "fiesta/mejoras/fiestas-tem-ticas-de-los-a-os-20.jpg"},
+    {"n": "Fuentes de refrescos", "e": "🥤", "r": 62, "s": "Refrescos sin parar", "img": "fiesta/mejoras/fuentes-de-refrescos.jpg"},
+    {"n": "Futbolines", "e": "⚽", "r": 70, "s": "Pique asegurado", "img": "fiesta/mejoras/futbolines.jpg"},
+    {"n": "Gin tonics", "e": "🍸", "r": 72, "s": "Copa grande", "img": "fiesta/mejoras/gin-tonics.jpg"},
+    {"n": "Globos aerostáticos de fiesta", "e": "🎈", "r": 80, "s": "Fiesta con vistas", "img": "fiesta/mejoras/globos-aerost-ticos-de-fiesta.jpg"},
+    {"n": "Grupos de música en directo", "e": "🎸", "r": 88, "s": "Banda en vivo", "img": "fiesta/mejoras/grupos-de-m-sica-en-directo.jpg"},
+    {"n": "Guirnaldas de luces", "e": "💡", "r": 70, "s": "Luces por todas partes", "img": "fiesta/mejoras/guirnaldas-de-luces.jpg"},
+    {"n": "Guitarras eléctricas", "e": "🎸", "r": 68, "s": "Riff en directo", "img": "fiesta/mejoras/guitarras-el-ctricas.jpg"},
+    {"n": "Hamacas", "e": "🌴", "r": 64, "s": "Descanso entre baile", "img": "fiesta/mejoras/hamacas.jpg"},
+    {"n": "Helados", "e": "🍨", "r": 62, "s": "Frío y dulce", "img": "fiesta/mejoras/helados.jpg"},
+    {"n": "Hielo seco", "e": "🧊", "r": 66, "s": "Humo de suelo", "img": "fiesta/mejoras/hielo-seco.jpg"},
+    {"n": "Jardines iluminados", "e": "🌳", "r": 78, "s": "Jardín de luces", "img": "fiesta/mejoras/jardines-iluminados.jpg"},
+    {"n": "Letreros de neón", "e": "🈺", "r": 74, "s": "Un neón que se vea", "img": "fiesta/mejoras/letreros-de-ne-n.jpg"},
+    {"n": "Máquinas de algodón de azúcar", "e": "🍭", "r": 62, "s": "Nube de azúcar", "img": "fiesta/mejoras/m-quinas-de-algod-n-de-az-car.jpg"},
+    {"n": "Máquinas de discos", "e": "📻", "r": 64, "s": "Jukebox", "img": "fiesta/mejoras/m-quinas-de-discos.jpg"},
+    {"n": "Margaritas", "e": "🍸", "r": 66, "s": "Copa con sal", "img": "fiesta/mejoras/margaritas.jpg"},
+    {"n": "Mesas de billar", "e": "🎱", "r": 72, "s": "Billar y copas", "img": "fiesta/mejoras/mesas-de-billar.jpg"},
+    {"n": "Mesas de ping pong", "e": "🏓", "r": 68, "s": "Ping pong", "img": "fiesta/mejoras/mesas-de-ping-pong.jpg"},
+    {"n": "Micrófonos", "e": "🎤", "r": 60, "s": "Micrófono para todos", "img": "fiesta/mejoras/micr-fonos.jpg"},
+    {"n": "Mojitos", "e": "🍹", "r": 68, "s": "Mojito con hierbabuena", "img": "fiesta/mejoras/mojitos.jpg"},
+    {"n": "Orquestas", "e": "🎻", "r": 80, "s": "Orquesta de verbena", "img": "fiesta/mejoras/orquestas.jpg"},
+    {"n": "Parrillas", "e": "🍖", "r": 76, "s": "Carne a la brasa", "img": "fiesta/mejoras/parrillas.jpg"},
+    {"n": "Pianos", "e": "🎹", "r": 72, "s": "Piano de cola", "img": "fiesta/mejoras/pianos.jpg"},
+    {"n": "Piscinas de noche", "e": "🌊", "r": 84, "s": "Piscina iluminada", "img": "fiesta/mejoras/piscinas-de-noche.jpg"},
+    {"n": "Pistas de hielo", "e": "⛸️", "r": 82, "s": "Hielo en la plaza", "img": "fiesta/mejoras/pistas-de-hielo.jpg"},
+    {"n": "Proyectores", "e": "📽️", "r": 74, "s": "Imagen a lo grande", "img": "fiesta/mejoras/proyectores.jpg"},
+    {"n": "Puestos de comida", "e": "🥘", "r": 76, "s": "Comida de mercado", "img": "fiesta/mejoras/puestos-de-comida.jpg"},
+    {"n": "Sangría", "e": "🍷", "r": 64, "s": "Sangría fresca", "img": "fiesta/mejoras/sangr-a.jpg"},
+    {"n": "Saxofones", "e": "🎷", "r": 70, "s": "Saxo en directo", "img": "fiesta/mejoras/saxofones.jpg"},
+    {"n": "Tambores", "e": "🪘", "r": 62, "s": "Tambor", "img": "fiesta/mejoras/tambores.jpg"},
+    {"n": "Toboganes de agua", "e": "🛝", "r": 84, "s": "Tobogán de agua", "img": "fiesta/mejoras/toboganes-de-agua.jpg"},
+    {"n": "Trenes turísticos", "e": "🚂", "r": 60, "s": "Tren para moverse", "img": "fiesta/mejoras/trenes-tur-sticos.jpg"},
+    {"n": "Vinos", "e": "🍷", "r": 70, "s": "Vino decente", "img": "fiesta/mejoras/vinos.jpg"},
+    {"n": "Zonas de juego", "e": "🛝", "r": 66, "s": "Zona de juego", "img": "fiesta/mejoras/zonas-de-juego.jpg"},
+    {"n": "Zonas de sombra", "e": "⛱️", "r": 64, "s": "Sombra para todos", "img": "fiesta/mejoras/zonas-de-sombra.jpg"}
+  ];
+  function apply(){
+    const t = THEMES.find(x => x.id === "fiesta");
+    if (!t) return;
+    const have = new Set(t.lots.map(l => l.n));
+    MAS.forEach(m => { if (!have.has(m.n)) t.lots.push(Object.assign({}, m)); });
+  }
+  apply();
+  if (document.addEventListener) document.addEventListener("DOMContentLoaded", apply);
+  if (typeof setTimeout === "function") setTimeout(apply, 700);
+})();
+</script>
+<script>
 
 /* ---------- collectible-figurine art (pure SVG, offline) ---------- */
 function entitySVG(lot, theme, mini) {
