@@ -4172,6 +4172,67 @@ const THEMES = [  {
 })();
 </script>
 <script>
+(function fiestaMejoras(){
+  // Fiesta = mejoras que se montan desde cero, en plural. Fotos verificadas a ojo una a una.
+  const LOTS = [
+    {"n": "Azoteas", "e": "🏙️", "r": 84, "s": "Una terraza con vistas", "img": "fiesta/azoteas.jpg"},
+    {"n": "Baños portátiles", "e": "🚻", "r": 58, "s": "Que nadie tenga que irse a casa", "img": "fiesta/ba-os-port-tiles.jpg"},
+    {"n": "Barra libre", "e": "🍸", "r": 92, "s": "La mejora que todos votan", "img": "fiesta/barra-libre.jpg"},
+    {"n": "Barriles de cerveza", "e": "🍺", "r": 86, "s": "Cerveza para rato", "img": "fiesta/barriles-de-cerveza.jpg"},
+    {"n": "Batucadas", "e": "🥁", "r": 72, "s": "Tambores en la calle", "img": "fiesta/batucadas.jpg"},
+    {"n": "Camas elásticas", "e": "🤸", "r": 70, "s": "Salto y risas", "img": "fiesta/camas-el-sticas.jpg"},
+    {"n": "Camiones de helado", "e": "🍦", "r": 74, "s": "Helado a domicilio", "img": "fiesta/camiones-de-helado.jpg"},
+    {"n": "Casas rurales", "e": "🏡", "r": 68, "s": "Fiesta en el campo", "img": "fiesta/casas-rurales.jpg"},
+    {"n": "Cascos de silent disco", "e": "🎧", "r": 88, "s": "Música sin ruido para los vecinos", "img": "fiesta/cascos-de-silent-disco.jpg"},
+    {"n": "Charangas", "e": "🎺", "r": 66, "s": "Metal y calle", "img": "fiesta/charangas.jpg"},
+    {"n": "Confeti", "e": "🎊", "r": 78, "s": "El momento confeti", "img": "fiesta/confeti.jpg"},
+    {"n": "Copas de champán", "e": "🥂", "r": 80, "s": "Brindis con pompa", "img": "fiesta/copas-de-champ-n.jpg"},
+    {"n": "DJs", "e": "🎧", "r": 84, "s": "Alguien que pincha", "img": "fiesta/djs.jpg"},
+    {"n": "Food trucks", "e": "🚚", "r": 82, "s": "Comida en la puerta", "img": "fiesta/food-trucks.jpg"},
+    {"n": "Fotomatones", "e": "📸", "r": 76, "s": "Recuerdo de la noche", "img": "fiesta/fotomatones.jpg"},
+    {"n": "Fuegos artificiales", "e": "🎆", "r": 90, "s": "El cierre del cielo", "img": "fiesta/fuegos-artificiales.jpg"},
+    {"n": "Fuentes de chocolate", "e": "🍫", "r": 72, "s": "Dulce y pringoso", "img": "fiesta/fuentes-de-chocolate.jpg"},
+    {"n": "Hinchables", "e": "🏰", "r": 80, "s": "Castillo para saltar", "img": "fiesta/hinchables.jpg"},
+    {"n": "Karaokes", "e": "🎤", "r": 74, "s": "Todos cantan, nadie bien", "img": "fiesta/karaokes.jpg"},
+    {"n": "Láseres", "e": "🔦", "r": 82, "s": "Verde y morado por el aire", "img": "fiesta/l-seres.jpg"},
+    {"n": "Limusinas", "e": "🚘", "r": 86, "s": "Llegar como una estrella", "img": "fiesta/limusinas.jpg"},
+    {"n": "Luces", "e": "💡", "r": 84, "s": "Sin luces no hay fiesta", "img": "fiesta/luces.jpg"},
+    {"n": "Mesas de mezclas", "e": "🎚️", "r": 80, "s": "Todo pasa por aquí", "img": "fiesta/mesas-de-mezclas.jpg"},
+    {"n": "Naves", "e": "🏭", "r": 76, "s": "Espacio industrial", "img": "fiesta/naves.jpg"},
+    {"n": "Palomitas", "e": "🍿", "r": 64, "s": "Máquina de palomitas", "img": "fiesta/palomitas.jpg"},
+    {"n": "Piñatas", "e": "🪅", "r": 66, "s": "Palos y caramelos", "img": "fiesta/pi-atas.jpg"},
+    {"n": "Pictogramas", "e": "🖼️", "r": 62, "s": "Todo el mundo entiende qué hay", "img": "fiesta/pictogramas.jpg"},
+    {"n": "Piscinas", "e": "🏊", "r": 90, "s": "La piscina siempre suma", "img": "fiesta/piscinas.jpg"},
+    {"n": "Playas privadas", "e": "🏖️", "r": 88, "s": "Arena solo para los tuyos", "img": "fiesta/playas-privadas.jpg"},
+    {"n": "Salas de descanso sensorial", "e": "🛋️", "r": 78, "s": "Un sitio para bajar el volumen", "img": "fiesta/salas-de-descanso-sensorial.jpg"},
+    {"n": "Tartas", "e": "🎂", "r": 70, "s": "Con velas y todo", "img": "fiesta/tartas.jpg"},
+    {"n": "Tequila", "e": "🥃", "r": 68, "s": "Ronda de tequila", "img": "fiesta/tequila.jpg"},
+    {"n": "Torres de sonido", "e": "🔊", "r": 88, "s": "Que retumbe", "img": "fiesta/torres-de-sonido.jpg"},
+    {"n": "Tumbonas", "e": "🛏️", "r": 72, "s": "Tumbarse y mirar", "img": "fiesta/tumbonas.jpg"},
+    {"n": "Vinilos", "e": "💿", "r": 66, "s": "Sonido de otra época", "img": "fiesta/vinilos.jpg"},
+    {"n": "Alfombras rojas", "e": "🟥", "r": 74, "s": "Entrada de famosos", "img": "fiesta/alfombras-rojas.jpg"},
+    {"n": "Cócteles", "e": "🍹", "r": 76, "s": "Barra de cócteles", "img": "fiesta/c-cteles.jpg"},
+    {"n": "Coches con conductor", "e": "🚗", "r": 78, "s": "Nadie conduce borracho", "img": "fiesta/coches-con-conductor.jpg"},
+    {"n": "Cabinas de DJ", "e": "🎛️", "r": 82, "s": "El altar del DJ", "img": "fiesta/cabinas-de-dj.jpg"},
+    {"n": "Control de volumen", "e": "🎚️", "r": 64, "s": "Para que se pueda hablar", "img": "fiesta/control-de-volumen.jpg"},
+    {"n": "Limpieza", "e": "🧹", "r": 70, "s": "Alguien que lo deja todo limpio", "img": "fiesta/limpieza.jpg"},
+    {"n": "Nachos", "e": "🧀", "r": 62, "s": "Nachos con queso", "img": "fiesta/nachos.jpg"},
+    {"n": "Vallas", "e": "🚧", "r": 58, "s": "Control de accesos", "img": "fiesta/vallas.jpg"},
+    {"n": "Sombrillas", "e": "⛱️", "r": 66, "s": "Sombra para el que no baila", "img": "fiesta/sombrillas.jpg"},
+    {"n": "Generadores", "e": "🔌", "r": 80, "s": "Sin esto no hay corriente", "img": "fiesta/generadores.jpg"},
+    {"n": "Bandas en directo", "e": "🎸", "r": 86, "s": "Música en vivo", "img": "fiesta/bandas-en-directo.jpg"},
+    {"n": "Regalos", "e": "🎁", "r": 60, "s": "Detalle para los invitados", "img": "fiesta/regalos.jpg"}
+  ];
+  function apply(){
+    const t = THEMES.find(x => x.id === "fiesta");
+    if (t) t.lots = LOTS.slice();
+  }
+  apply();
+  if (document.addEventListener) document.addEventListener("DOMContentLoaded", apply);
+  if (typeof setTimeout === "function") setTimeout(apply, 500);
+})();
+</script>
+<script>
 
 /* ---------- collectible-figurine art (pure SVG, offline) ---------- */
 function entitySVG(lot, theme, mini) {
