@@ -3936,6 +3936,15 @@ const THEMES = [  {
 })();
 </script>
 <script>
+(function reeceJames(){
+  const t = THEMES.find(x=>x.id==="futbol");
+  if (!t) return;
+  const l = t.lots.find(x=>x.n==="Reece James");
+  if (l) l.img = "reece-james.jpg";
+  else t.lots.push({ n: "Reece James", e: "⚽", r: 84, img: "reece-james.jpg" });
+})();
+</script>
+<script>
 
 /* ---------- collectible-figurine art (pure SVG, offline) ---------- */
 function entitySVG(lot, theme, mini) {
