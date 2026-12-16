@@ -3922,6 +3922,13 @@ const THEMES = [  {
 })();
 </script>
 <script>
+(function auditoriaFotos(){
+  const OUT = ["Griezmann","Davide Frattesi","Federico Dimarco"];
+  const t = THEMES.find(x=>x.id==="futbol");
+  if (t) t.lots = t.lots.filter(l=>OUT.indexOf(l.n)<0);
+})();
+</script>
+<script>
 
 /* ---------- collectible-figurine art (pure SVG, offline) ---------- */
 function entitySVG(lot, theme, mini) {
