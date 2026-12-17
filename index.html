@@ -211,7 +211,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .pill-bid{
   flex:1;height:60px;border-radius:999px;background:var(--acc);color:var(--acc-ink);
   font-size:21px;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums;
-  display:grid;place-items:center;transition:transform .14s ease, opacity .2s ease, filter .2s ease;
+  display:grid;place-items:center;transition:transform .14s ease, opacity .2s ease, filter .2s ease, background-color .25s ease, color .25s ease, box-shadow .25s ease;
   box-shadow:0 14px 30px -16px var(--acc);
 }
 .pill-bid:active{transform:scale(.98)}
@@ -5119,6 +5119,32 @@ function renderColumns() {
   }).join("");
 }
 
+/* color del jugador de turno en el botón de pujar (con contraste garantizado) */
+function hexRgb(h) {
+  h = String(h || "").replace("#", "");
+  if (h.length === 3) h = h.split("").map((x) => x + x).join("");
+  const n = parseInt(h || "7ee787", 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function lumOf(rgb) {
+  const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]);
+}
+function toHex(a) { return "#" + a.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join(""); }
+function btnTone(hex) {
+  const rgb = hexRgb(hex);
+  const cBlack = (lumOf(rgb) + 0.05) / 0.05;
+  const cWhite = 1.05 / (lumOf(rgb) + 0.05);
+  const ink = cBlack >= cWhite ? "#0b0b0d" : "#ffffff";
+  let bg = rgb.slice(), best = Math.max(cBlack, cWhite), guard = 0;
+  while (best < 4.5 && guard++ < 40) {
+    bg = ink === "#0b0b0d" ? bg.map((v) => v + (255 - v) * 0.06) : bg.map((v) => v * 0.92);
+    const L = lumOf(bg);
+    best = ink === "#0b0b0d" ? (L + 0.05) / 0.05 : 1.05 / (L + 0.05);
+  }
+  return { bg: toHex(bg), ink, glow: toHex(bg) };
+}
+
 function renderActions() {
   const c = S.cur;
   const p = S.players[c.turn];
@@ -5135,6 +5161,11 @@ function renderActions() {
   b1.disabled = c.done || c.pending > max || max <= c.bid;
   b2.disabled = c.done || c.pending >= max || max <= c.bid;
   bp.disabled = !!c.done || (S.first && !c.opened && S.cur.turn === c.opener);
+  const tone = btnTone(p.color || "#7ee787");
+  b1.style.background = tone.bg;
+  b1.style.color = tone.ink;
+  b1.style.boxShadow = "0 14px 30px -16px " + tone.glow + ", 0 0 0 2px " + tone.glow;
+  b1.dataset.p = String(p.id);
 }
 
 function skipIneligible() {
